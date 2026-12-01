@@ -50,9 +50,9 @@ function init(renderer) {
     { x: 0, z: -400, h: 340, rx: 250, rz: 270 },
     { x: -430, z: -250, h: 210, rx: 200, rz: 180 },
     { x: 420, z: -300, h: 240, rx: 220, rz: 200 },
-    { x: -260, z: -720, h: 300, rx: 260, rz: 220 },
-    { x: 330, z: -760, h: 320, rx: 280, rz: 240 },
-    { x: 0, z: -1150, h: 420, rx: 480, rz: 260 },
+    { x: -260, z: -720, h: 160, rx: 260, rz: 220 },
+    { x: 330, z: -760, h: 170, rx: 280, rz: 240 },
+    { x: 0, z: -1150, h: 190, rx: 480, rz: 260 },
     { x: -700, z: 60, h: 190, rx: 220, rz: 300 },
     { x: 720, z: 20, h: 210, rx: 240, rz: 300 },
   ];
@@ -66,7 +66,7 @@ function init(renderer) {
       mask = Math.max(mask, m);
     }
     const d = Math.hypot(x, z - 100);
-    h += ss(800, 1400, d) * 300 * (0.55 + 0.6 * ridged(x * 0.003, z * 0.003));
+    h += ss(800, 1400, d) * 150 * (0.55 + 0.6 * ridged(x * 0.003, z * 0.003));
     h += (fbm(x * 0.03, z * 0.03, 3) - 0.5) * (6 + 30 * mask);
     const ld = Math.hypot(x - LAKE.x, z - LAKE.z) / LAKE.r;
     h -= 22 * Math.exp(-ld * ld * 2.2);
@@ -283,6 +283,8 @@ function init(renderer) {
   // cloud sea below the summit
   for (let i = 0; i < (mobile ? 36 : 70); i++) {
     const a = rand() * Math.PI * 2, r = 140 + rand() * 900;
+    const cx = Math.cos(a) * r, cz = -420 + Math.sin(a) * r * 0.9;
+    if (distToPath(cx, cz) < 130 || Math.hypot(cx, cz + 330) < 160) continue;
     makeCloud(Math.cos(a) * r, 175 + rand() * 30, -420 + Math.sin(a) * r * 0.9, 1.2 + rand() * 1.4);
   }
 
@@ -436,12 +438,16 @@ function init(renderer) {
     const ahead = path.getPointAt(Math.min(1, u + 0.06));
     look.copy(ahead); look.y += 2 + (1 - t) * 6;
     // look toward the mountain early, toward the horizon at the summit
-    const vista = ss(0.82, 1, t);
-    tmp.set(pos.x + 160, pos.y - 70, pos.z - 700);
-    look.lerp(tmp, vista * 0.85);
+    const vista = ss(0.48, 0.9, t);
+    tmp.set(pos.x - 700, pos.y - 150, pos.z + 260);
+    look.lerp(tmp, vista);
     const climb = ss(0.3, 0.9, t);
     pos.y += climb * 34 + ss(0.85, 1, t) * 20;
-    pos.z += climb * 55;
+    const top = ss(0.72, 0.92, t);
+    pos.z += climb * 90;
+    pos.y += climb * 30;
+    tmp.set(summit.x - 4, summit.y + 40, summit.z + 10);
+    pos.lerp(tmp, top);
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     camera.position.copy(pos);
     camera.position.x += Math.sin(time * 0.6) * 0.15;
