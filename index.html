@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dicyanin Labs | Apple Vision Pro Apps, Simulation & Spatial Engineering</title>
+  <meta name="description" content="Dicyanin Labs designs and ships Apple Vision Pro software: enterprise simulation and training, immersive apps and games, spatial UI, hand tracking, and open-source visionOS tools.">
+  <meta name="theme-color" content="#07111f">
+  <meta name="author" content="Dicyanin Labs">
+  <link rel="canonical" href="https://dicyaninlabs.com/">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/img/brand/favicon-16.png">
+  <link rel="apple-touch-icon" href="assets/img/brand/icon-180.png">
+  <link rel="manifest" href="manifest.json">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dicyanin Labs">
+  <meta property="og:title" content="Dicyanin Labs | Spatial software, shipped.">
+  <meta property="og:description" content="Apple Vision Pro simulation, training and immersive app development. 15+ shipped apps, 11 open-source Swift packages, one independent spatial computing studio.">
+  <meta property="og:url" content="https://dicyaninlabs.com/">
+  <meta property="og:image" content="https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@dicyaninlabs">
+  <meta name="twitter:title" content="Dicyanin Labs | Spatial software, shipped.">
+  <meta name="twitter:description" content="Apple Vision Pro simulation, training and immersive app development from an independent studio shipping since 2023.">
+  <meta name="twitter:image" content="https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Dicyanin Labs",
+    "url": "https://dicyaninlabs.com/",
+    "logo": "https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png",
+    "description": "Independent spatial computing studio building Apple Vision Pro simulations, training systems, immersive apps and open-source visionOS tools.",
+    "email": "mailto:hunter@hunt3r.org",
+    "foundingDate": "2023",
+    "areaServed": "Worldwide",
+    "sameAs": [
+      "https://github.com/hunterh37",
+      "https://x.com/hunter_spatial",
+      "https://x.com/dicyaninlabs"
+    ],
+    "knowsAbout": [
+      "Apple Vision Pro development", "visionOS", "RealityKit",
+      "ARKit hand tracking", "Spatial computing simulation",
+      "Enterprise training simulation", "SharePlay", "SwiftUI"
+    ],
+    "makesOffer": [
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Vision Pro simulation and training systems" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom visionOS application development" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Spatial UI and UX design" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "visionOS performance and code audits" } }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="stage" aria-hidden="true">
+    <canvas id="world"></canvas>
+    <div class="stage-fallback"></div>
+    <div class="stage-vignette"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="glasses" id="glasses" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1b1f2a"/><stop offset="1" stop-color="#05060a"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#rim)" fill-rule="evenodd" d="M-400 -300 H2000 V1200 H-400 Z
+        M150 300 C150 205 230 170 420 170 C610 170 735 190 760 300 C780 400 740 640 560 700 C420 745 230 730 180 620 C150 550 150 420 150 300 Z
+        M1450 300 C1450 205 1370 170 1180 170 C990 170 865 190 840 300 C820 400 860 640 1040 700 C1180 745 1370 730 1420 620 C1450 550 1450 420 1450 300 Z"/>
+      <path fill="none" stroke="#00ff9d" stroke-opacity=".55" stroke-width="2" d="M150 300 C150 205 230 170 420 170 C610 170 735 190 760 300 C780 400 740 640 560 700 C420 745 230 730 180 620 C150 550 150 420 150 300 Z
+        M1450 300 C1450 205 1370 170 1180 170 C990 170 865 190 840 300 C820 400 860 640 1040 700 C1180 745 1370 730 1420 620 C1450 550 1450 420 1450 300 Z"/>
+    </svg>
+  </div>
+
+  <div class="hud" id="hud" aria-hidden="true">
+    <div class="hud-scan"></div>
+    <div class="hud-corner tl"></div><div class="hud-corner tr"></div><div class="hud-corner bl"></div><div class="hud-corner br"></div>
+    <div class="hud-top">
+      <span class="hud-live"><i></i>DICYANIN OS</span>
+      <div class="hud-compass"><div class="hud-compass-strip" id="hud-compass"></div><b></b></div>
+      <span id="hud-chapter">TRAILHEAD</span>
+    </div>
+    <div class="hud-left">
+      <span>ALT</span><strong id="hud-alt">0120</strong><span>M</span>
+      <div class="hud-ladder"><div id="hud-ladder"></div></div>
+    </div>
+    <div class="hud-right">
+      <span>HANDS</span><strong>2/2</strong>
+      <span>FPS</span><strong id="hud-fps">90</strong>
+      <span>SUN</span><strong id="hud-sun">18:42</strong>
+    </div>
+    <div class="hud-reticle"><span></span></div>
+    <div class="hud-tags" id="hud-tags"></div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#top" aria-label="Dicyanin Labs home">
+      <img src="assets/img/brand/dicyanin-labs-logo-inline.png" alt="" width="30" height="30">
+      <span>Dicyanin Labs</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#open-source">Open source</a>
+      <a href="#services">Services</a>
+      <a class="nav-cta" href="#contact">Start a project</a>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"><span></span><span></span></button>
+  </header>
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <a href="#work">Work</a>
+    <a href="#open-source">Open source</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Start a project</a>
+  </div>
+
+  <aside class="rail" aria-hidden="true">
+    <div class="rail-track"><div class="rail-fill" id="rail-fill"></div></div>
+    <span class="rail-alt" id="rail-alt">120 M</span>
+  </aside>
+
+  <main id="main">
+    <section class="hero" id="top" data-chapter="TRAILHEAD">
+      <div class="hero-inner">
+        <p class="kicker"><span class="dot"></span>Apple Vision Pro studio</p>
+        <h1 class="display">Spatial<br>software,<br><em>shipped.</em></h1>
+        <div class="hero-side">
+          <p>Dicyanin Labs builds Apple Vision Pro software for teams that need it to work on real hardware: simulation and training, immersive apps, and the open-source tools behind them.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#contact">Start a project</a>
+            <a class="btn btn-ghost" href="#work">Shipped work</a>
+          </div>
+        </div>
+      </div>
+      <ul class="hero-stats" aria-label="Studio credentials">
+        <li><strong>15+</strong><span>visionOS apps on the App Store</span></li>
+        <li><strong>11</strong><span>MIT-licensed Swift packages</span></li>
+        <li><strong>2023</strong><span>Shipping since visionOS 1.0</span></li>
+        <li><strong>4.8</strong><span>Average App Store rating</span></li>
+      </ul>
+      <div class="scroll-cue" aria-hidden="true"><span>Climb</span><i></i></div>
+    </section>
+
+    <section class="chapter chapter-left" id="valley" data-chapter="THE VALLEY">
+      <div class="card">
+        <p class="kicker">01 / Valley</p>
+        <h2>A demo is the trailhead. Production is the summit.</h2>
+        <p>Spatial computing rewards teams who make an idea survive real hardware, real users and a real store review. We cover the whole climb: interaction design, RealityKit engineering, hand tracking, performance, TestFlight and launch.</p>
+        <p>The studio is independent and senior. The people who scope your project write the code.</p>
+        <ul class="chips"><li>visionOS</li><li>RealityKit</li><li>SwiftUI</li><li>ARKit</li><li>SharePlay</li><li>iOS</li><li>macOS</li></ul>
+      </div>
+    </section>
+
+    <section class="chapter chapter-lens" id="lens" data-chapter="THE LENS">
+      <div class="lens-stack">
+        <p class="kicker">02 / The lens</p>
+        <h2 class="display-md">Put on the device your users will wear.</h2>
+      </div>
+    </section>
+
+    <section class="chapter chapter-right" id="ridge" data-chapter="THE RIDGE">
+      <div class="card card-hud">
+        <p class="kicker">03 / Ridge</p>
+        <h2>Built for the hard part.</h2>
+        <ol class="caps">
+          <li><b>01</b><div><h3>Simulation and training</h3><p>Repeatable scenarios, task trainers, digital twins and assessment, measured for competence and delivered on device.</p></div></li>
+          <li><b>02</b><div><h3>Immersive apps and games</h3><p>Full spaces, volumes and windows with hands-only input. Flight sticks, steering wheels, cranes, boxing and SharePlay rooms.</p></div></li>
+          <li><b>03</b><div><h3>Spatial product experiences</h3><p>Configurators, launch moments and sales tools that put a customer inside the product before it exists.</p></div></li>
+          <li><b>04</b><div><h3>Performance and platform depth</h3><p>Hand tracking, scene reconstruction, shaders, physics, multiplayer and frame-time budgets, profiled on hardware.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="chapter chapter-left" id="cloudline" data-chapter="CLOUD LINE">
+      <div class="card card-hud">
+        <p class="kicker">04 / Cloud line</p>
+        <h2>Every engagement has a route.</h2>
+        <ol class="route">
+          <li><b>Recon</b><p>One working session on goals, users, content and constraints. You leave with a written scope and a fixed first phase.</p></li>
+          <li><b>Base camp</b><p>A wearable prototype in the first weeks. Real interactions at real scale, tested on hardware before visual polish.</p></li>
+          <li><b>Ascent</b><p>Weekly builds, a shared repository and a tracked issue list. Comfort, performance and content tuned on the device.</p></li>
+          <li><b>Summit</b><p>Release candidate, TestFlight or enterprise distribution, store assets and a handoff your team can maintain.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="chapter chapter-summit" id="summit" data-chapter="SUMMIT">
+      <div class="summit-stack">
+        <p class="kicker">05 / Summit</p>
+        <h2 class="display-md">Fifteen apps live on the App Store.</h2>
+        <a class="btn btn-primary" href="#work">Open the catalog</a>
+      </div>
+    </section>
+
+    <div class="catalog">
+      <section class="block" id="work" data-chapter="CATALOG">
+        <div class="block-head">
+          <p class="kicker">Shipped work</p>
+          <h2>Apps on the App Store</h2>
+        </div>
+        <div class="featured-grid">
+          <a class="app-card app-card-wide" href="https://apps.apple.com/us/app/johnnys-crazy-planes/id6788140564" target="_blank" rel="noopener">
+            <img src="assets/img/apps/johnnys-crazy-planes.jpg" alt="Johnny's Crazy Planes app icon" loading="lazy" width="96" height="96">
+            <div class="app-meta"><span class="app-tag">Games · Multiplayer</span><h3>Johnny’s Crazy Planes</h3><p>Hands-on flight controls, real-time dogfights, Flight School and a full paint shop.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="app-card" href="https://apps.apple.com/us/app/johnnys-crazy-delivery-van/id6787802206" target="_blank" rel="noopener">
+            <img src="assets/img/apps/johnnys-crazy-delivery-van.jpg" alt="Johnny's Crazy Delivery Van app icon" loading="lazy" width="80" height="80">
+            <div class="app-meta"><span class="app-tag">Games · Immersive</span><h3>Johnny’s Crazy Delivery Van</h3><p>A full cockpit, a real steering wheel and cartoon delivery physics.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="app-card" href="https://apps.apple.com/us/app/johnnys-crazy-taxi/id6787620911" target="_blank" rel="noopener">
+            <img src="assets/img/apps/johnnys-crazy-taxi.jpg" alt="Johnny's Crazy Taxi app icon" loading="lazy" width="80" height="80">
+            <div class="app-meta"><span class="app-tag">Games · Immersive</span><h3>Johnny’s Crazy Taxi</h3><p>Neon night fares with hand-steered cartoon chaos.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="app-card" href="https://apps.apple.com/us/app/vibebike-synthwave-rider/id6787277936" target="_blank" rel="noopener">
+            <img src="assets/img/apps/vibebike-synthwave-rider.jpg" alt="VibeBike Synthwave Rider app icon" loading="lazy" width="80" height="80">
+            <div class="app-meta"><span class="app-tag">Games · Arcade</span><h3>VibeBike: Synthwave Rider</h3><p>An endless neon highway with an original soundtrack.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="app-card" href="https://apps.apple.com/us/app/spatial-boxing-pro/id6478447337" target="_blank" rel="noopener">
+            <img src="assets/img/apps/spatial-boxing.png" alt="Spatial Boxing app icon" loading="lazy" width="80" height="80">
+            <div class="app-meta"><span class="app-tag">Games · Training</span><h3>Spatial Boxing</h3><p>Hand-tracked boxing training with routines and progress.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="app-card" href="https://apps.apple.com/us/app/crayon-3d-sketching/id6739089826" target="_blank" rel="noopener">
+            <img src="assets/img/apps/crayon-ar.png" alt="Crayon.AR app icon" loading="lazy" width="80" height="80">
+            <div class="app-meta"><span class="app-tag">SharePlay · Partnership</span><h3>Crayon.AR</h3><p>Collaborative 3D sketching in spatial environments.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="app-index" role="list" aria-label="More shipped apps">
+          <a role="listitem" href="https://apps.apple.com/us/app/johnnys-crazy-racing-cars/id6787124577" target="_blank" rel="noopener"><img src="assets/img/apps/johnnys-crazy-racing-cars.jpg" alt="" loading="lazy" width="44" height="44"><span><strong>Johnny’s Crazy Racing Cars</strong><small>Immersive cockpit racing</small></span><b>Games</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/johnnys-crane-adventures/id6785939101" target="_blank" rel="noopener"><img src="assets/img/apps/johnnys-crane-adventures.jpg" alt="" loading="lazy" width="44" height="44"><span><strong>Johnny’s Crane Adventures</strong><small>Hands-on construction physics</small></span><b>Games</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/cyberzombies/id6770111930" target="_blank" rel="noopener"><img src="assets/img/apps/cyberzombies.jpg" alt="" loading="lazy" width="44" height="44"><span><strong>CyberZombies</strong><small>Hand-tracked spatial shooter</small></span><b>Games</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/vision3d/id6738053111" target="_blank" rel="noopener"><img src="assets/img/apps/vision3d.png" alt="" loading="lazy" width="44" height="44"><span><strong>Vision3D</strong><small>3D visualization and modeling</small></span><b>Productivity</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/joj-spatial-rooms/id6474921130" target="_blank" rel="noopener"><img src="assets/img/apps/joj-shareplay.png" alt="" loading="lazy" width="44" height="44"><span><strong>Joj: Spatial SharePlay</strong><small>Social spatial rooms</small></span><b>SharePlay</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/spatial-raygun-blaster/id6478975025" target="_blank" rel="noopener"><img src="assets/img/apps/raygun-blaster.png" alt="" loading="lazy" width="44" height="44"><span><strong>Spatial RayGun Blaster</strong><small>Spatial targeting arcade</small></span><b>Games</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/earth-eyes-pro/id6473753804" target="_blank" rel="noopener"><img src="assets/img/apps/earth-eyes.png" alt="" loading="lazy" width="44" height="44"><span><strong>Earth Eyes Pro</strong><small>Immersive Earth exploration</small></span><b>Productivity</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/spatial-model-viewer/id6475698595" target="_blank" rel="noopener"><img src="assets/img/apps/model-viewer.png" alt="" loading="lazy" width="44" height="44"><span><strong>Spatial Model Viewer</strong><small>Professional 3D model review</small></span><b>Productivity</b><i>↗</i></a>
+          <a role="listitem" href="https://apps.apple.com/us/app/realitymesh/id6474943391" target="_blank" rel="noopener"><img src="assets/img/apps/reality-mesh.png" alt="" loading="lazy" width="44" height="44"><span><strong>RealityMesh</strong><small>Mesh processing and visualization</small></span><b>Productivity</b><i>↗</i></a>
+        </div>
+      </section>
+
+      <section class="block" id="betas" data-chapter="CATALOG">
+        <div class="block-head">
+          <p class="kicker">TestFlight</p>
+          <h2>In flight now</h2>
+        </div>
+        <div class="beta-grid">
+            <a class="beta-card" href="https://testflight.apple.com/join/mfTXTsG6" target="_blank" rel="noopener">
+              <img src="assets/img/testflight/theia-terminal-1.webp" alt="Theia Terminal spatial terminal screenshot" loading="lazy">
+              <div><span class="app-tag">visionOS · Beta</span><h4>Theia Terminal</h4><p>A spatial terminal with holographic output and full keyboard support.</p></div>
+            </a>
+            <a class="beta-card" href="https://testflight.apple.com/join/YRrFPFPS" target="_blank" rel="noopener">
+              <img src="assets/img/testflight/johnnys-biking-1.webp" alt="Johnny's Crazy Downhill Biking screenshot" loading="lazy">
+              <div><span class="app-tag">visionOS · Beta</span><h4>Johnny’s Crazy Downhill Biking</h4><p>Downhill arcade racing on treacherous mountain trails.</p></div>
+            </a>
+            <a class="beta-card" href="https://testflight.apple.com/join/mfmXdXEz" target="_blank" rel="noopener">
+              <img src="assets/img/testflight/izakaya-paint-1.webp" alt="Izakaya Paint screenshot" loading="lazy">
+              <div><span class="app-tag">visionOS + iOS · Beta</span><h4>Izakaya Paint</h4><p>Spatial painting with glowing brushes and floating ink.</p></div>
+            </a>
+          </div>
+      </section>
+
+      <section class="block" id="open-source" data-chapter="CATALOG">
+        <div class="block-head">
+          <p class="kicker">Open source / MIT</p>
+          <h2>Swift packages we ship with</h2>
+        </div>
+        <div class="package-grid">
+          <a class="package" href="https://github.com/hunterh37/DicyaninThumbController" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninThumbController</h3><p>Advanced thumb controller for visionOS spatial interactions.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninHandTracking" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninHandTracking</h3><p>Precise hand tracking utilities for visionOS.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninMockHandTracking" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninMockHandTracking</h3><p>Mock hand poses, pinches and a webcam runner for the visionOS simulator.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninSimulatorInput" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninSimulatorInput</h3><p>iPhone or Mac webcam as a body and hand controller for the simulator.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninSharePlay" target="_blank" rel="noopener"><span class="pkg-cat">Social</span><h3>DicyaninSharePlay</h3><p>SharePlay integration for collaborative spatial experiences.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninMultiPeer" target="_blank" rel="noopener"><span class="pkg-cat">Social</span><h3>DicyaninMultiPeer</h3><p>Peer-to-peer connectivity and synchronized state for visionOS.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninEntityDebugger" target="_blank" rel="noopener"><span class="pkg-cat">Debug</span><h3>DicyaninEntityDebugger</h3><p>Inspect and visualize RealityKit entity hierarchies in real time.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninARKitSession" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninARKitSession</h3><p>ARKit session lifecycle, configuration and error handling.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninComicText3DEffect" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninComicText3DEffect</h3><p>Comic-book style 3D text effects for RealityKit.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/DicyaninLabsMoCapRecording" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninLabsMoCapRecording</h3><p>Full-body motion capture recording, export and playback.</p><span class="pkg-link">View repository ↗</span></a>
+          <a class="package" href="https://github.com/hunterh37/dicyanintoonshader" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninToonShader</h3><p>Cel shading and inverted-hull outlines for RealityKit.</p><span class="pkg-link">View repository ↗</span></a>
+        </div>
+      </section>
+
+      <section class="block" id="services" data-chapter="CATALOG">
+        <div class="block-head">
+          <p class="kicker">Enterprise services</p>
+          <h2>What we build for you</h2>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-num">01</span>
+            <h3>Simulation & training systems</h3>
+            <p>Task trainers, guided procedures, spatial assessment and repeatable scenarios for teams who need people to learn by doing. Built around your content, your safety constraints and your hardware fleet.</p>
+            <ul><li>Scenario and interaction design</li><li>Hand-tracked task validation</li><li>Progress and assessment data</li><li>Device deployment and MDM guidance</li></ul>
+          </article>
+          <article class="service-card">
+            <span class="service-num">02</span>
+            <h3>Custom visionOS development</h3>
+            <p>End-to-end product engineering for Apple Vision Pro: windows, volumes, full spaces, SharePlay, ARKit and RealityKit. From first prototype through TestFlight to App Store release.</p>
+            <ul><li>SwiftUI, RealityKit and ARKit</li><li>Hands-only interaction design</li><li>Multiplayer and SharePlay</li><li>App Store submission and support</li></ul>
+          </article>
+          <article class="service-card">
+            <span class="service-num">03</span>
+            <h3>Spatial product experiences</h3>
+            <p>Configurators, launch moments, sales tools and internal demos that put the product in the room. Designed to travel well in screenshots, video and live walkthroughs.</p>
+            <ul><li>3D product visualization</li><li>Volumetric launch sequences</li><li>Marketing site and capture assets</li><li>Event and demo hardening</li></ul>
+          </article>
+          <article class="service-card">
+            <span class="service-num">04</span>
+            <h3>Audits, performance & team support</h3>
+            <p>Independent review of existing visionOS codebases. Frame-time profiling, interaction audits, architecture cleanup and focused work sessions with your engineers.</p>
+            <ul><li>On-device performance profiling</li><li>Hand tracking and comfort review</li><li>Architecture and code review</li><li>Pairing and knowledge transfer</li></ul>
+          </article>
+        </div>
+        <div class="proof">
+          <div><strong>15+</strong><span>App Store releases</span></div>
+          <div><strong>11</strong><span>Open-source packages</span></div>
+          <div><strong>2023</strong><span>Shipping on visionOS</span></div>
+          <div><strong>4.8</strong><span>Average rating</span></div>
+        </div>
+      </section>
+
+      <section class="block contact" id="contact" data-chapter="CONTACT">
+        <p class="kicker"><span class="dot"></span>Booking new spatial projects</p>
+        <h2 class="display-md">Bring the mountain. We bring the route.</h2>
+        <div class="contact-grid">
+          <p>Tell us what people should do, learn or feel in the headset. You get a reply within two business days with questions, a proposed first phase and the soonest start date.</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href="mailto:hunter@hunt3r.org?subject=Vision%20Pro%20project%20inquiry">hunter@hunt3r.org</a>
+            <a class="btn btn-ghost" href="https://github.com/hunterh37" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn-ghost" href="https://x.com/hunter_spatial" target="_blank" rel="noopener">X</a>
+          </div>
+        </div>
+        <dl class="facts">
+          <div><dt>Studio</dt><dd>Independent, working worldwide</dd></div>
+          <div><dt>Engagements</dt><dd>Fixed-scope prototypes, product builds, retainers</dd></div>
+          <div><dt>Platforms</dt><dd>Apple Vision Pro, iOS, macOS</dd></div>
+          <div><dt>Response</dt><dd>Two business days</dd></div>
+        </dl>
+      </section>
+
+      <footer class="site-footer">
+        <a class="brand" href="#top">
+          <img src="assets/img/brand/dicyanin-labs-logo-inline.png" alt="" width="26" height="26">
+          <span>Dicyanin Labs</span>
+        </a>
+        <nav aria-label="Footer">
+          <a href="#work">Work</a>
+          <a href="#open-source">Open source</a>
+          <a href="#services">Services</a>
+          <a href="mailto:hunter@hunt3r.org">Email</a>
+          <a href="https://github.com/hunterh37" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <p>© 2026 Dicyanin Labs</p>
+      </footer>
+    </div>
+  </main>
+
+  <script type="importmap">
+  { "imports": { "three": "./assets/vendor/three.module.js" } }
+  </script>
+  <script type="module" src="assets/js/world.js"></script>
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>
