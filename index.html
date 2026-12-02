@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dicyanin Labs | Apple Vision Pro Apps, Simulation & Spatial Engineering</title>
   <meta name="description" content="Dicyanin Labs designs and ships Apple Vision Pro software: enterprise simulation and training, immersive apps and games, spatial UI, hand tracking, and open-source visionOS tools.">
-  <meta name="theme-color" content="#07111f">
+  <meta name="theme-color" content="#020403">
   <meta name="author" content="Dicyanin Labs">
   <link rel="canonical" href="https://dicyaninlabs.com/">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dicyanin Labs">
   <meta property="og:title" content="Dicyanin Labs | Spatial software, shipped.">
-  <meta property="og:description" content="Apple Vision Pro simulation, training and immersive app development. Simulation, training and immersive apps for Apple Vision Pro, plus open-source visionOS packages.">
+  <meta property="og:description" content="Apple Vision Pro simulation, training and immersive app development, plus open-source visionOS packages.">
   <meta property="og:url" content="https://dicyaninlabs.com/">
   <meta property="og:image" content="https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,8 +27,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/v2/styles.css">
 
   <script type="application/ld+json">
   {
@@ -39,7 +39,7 @@
     "logo": "https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png",
     "description": "Studio building Apple Vision Pro simulations, training systems, immersive apps and open-source visionOS tools.",
     "foundingDate": "2023",
-        "sameAs": [
+    "sameAs": [
       "https://github.com/hunterh37",
       "https://x.com/hunter_spatial",
       "https://x.com/dicyaninlabs"
@@ -61,331 +61,275 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="stage" aria-hidden="true">
-    <canvas id="world"></canvas>
-    <div class="stage-fallback"></div>
-    <div class="stage-vignette"></div>
-    <div class="grain"></div>
-  </div>
+  <div class="stage" aria-hidden="true"><canvas id="world"></canvas></div>
+  <div class="tags" id="tags" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
 
-  <div class="glasses" id="glasses" aria-hidden="true">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#1b1f2a"/><stop offset="1" stop-color="#05060a"/>
-        </linearGradient>
-      </defs>
-      <path fill="url(#rim)" fill-rule="evenodd" d="M-400 -300 H2000 V1200 H-400 Z
-        M150 300 C150 205 230 170 420 170 C610 170 735 190 760 300 C780 400 740 640 560 700 C420 745 230 730 180 620 C150 550 150 420 150 300 Z
-        M1450 300 C1450 205 1370 170 1180 170 C990 170 865 190 840 300 C820 400 860 640 1040 700 C1180 745 1370 730 1420 620 C1450 550 1450 420 1450 300 Z"/>
-      <path fill="none" stroke="#00ff9d" stroke-opacity=".55" stroke-width="2" d="M150 300 C150 205 230 170 420 170 C610 170 735 190 760 300 C780 400 740 640 560 700 C420 745 230 730 180 620 C150 550 150 420 150 300 Z
-        M1450 300 C1450 205 1370 170 1180 170 C990 170 865 190 840 300 C820 400 860 640 1040 700 C1180 745 1370 730 1420 620 C1450 550 1450 420 1450 300 Z"/>
-    </svg>
-  </div>
-
-  <div class="hud" id="hud" aria-hidden="true">
-    <div class="hud-scan"></div>
-    <div class="hud-corner tl"></div><div class="hud-corner tr"></div><div class="hud-corner bl"></div><div class="hud-corner br"></div>
-    <div class="hud-top">
-      <span class="hud-live"><i></i>DICYANIN OS</span>
-      <div class="hud-compass"><div class="hud-compass-strip" id="hud-compass"></div><b></b></div>
-      <span id="hud-chapter">TRAILHEAD</span>
-    </div>
-    <div class="hud-left">
-      <span>ALT</span><strong id="hud-alt">0120</strong><span>M</span>
-      <div class="hud-ladder"><div id="hud-ladder"></div></div>
-    </div>
-    <div class="hud-right">
-      <span>HANDS</span><strong>2/2</strong>
-      <span>FPS</span><strong id="hud-fps">90</strong>
-      <span>SUN</span><strong id="hud-sun">18:42</strong>
-    </div>
-    <div class="hud-reticle"><span></span></div>
-    <div class="hud-tags" id="hud-tags"></div>
-  </div>
-
-  <header class="site-header" id="site-header">
-    <a class="brand" href="#top" aria-label="Dicyanin Labs home">
-      <img src="assets/img/brand/dicyanin-labs-logo-inline.png" alt="" width="30" height="30">
-      <span>Dicyanin Labs</span>
-    </a>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Dicyanin Labs home"><i></i>Dicyanin Labs</a>
     <nav class="nav" aria-label="Primary">
       <a href="#work">Work</a>
-      <a href="#open-source">Open source</a>
       <a href="#services">Services</a>
-      <a class="nav-cta" href="#contact">Book a call</a>
+      <a href="#open-source">Open source</a>
+      <a class="btn btn-acid" href="#contact">Book a call</a>
     </nav>
-    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"><span></span><span></span></button>
   </header>
-  <div class="mobile-nav" id="mobile-nav" hidden>
-    <a href="#work">Work</a>
-    <a href="#open-source">Open source</a>
-    <a href="#services">Services</a>
-    <a href="#contact">Book a call</a>
-  </div>
 
-  <aside class="rail" aria-hidden="true">
-    <div class="rail-track"><div class="rail-fill" id="rail-fill"></div></div>
-    <span class="rail-alt" id="rail-alt">120 M</span>
-  </aside>
+  <nav class="index" id="index" aria-label="Chapters">
+    <a href="#top" data-for="HEADSET">00 Headset</a>
+    <a href="#work" data-for="WINDOWS">01 Windows</a>
+    <a href="#services" data-for="VOLUME">02 Volume</a>
+    <a href="#hands" data-for="HANDS">03 Hands</a>
+    <a href="#immersive" data-for="IMMERSIVE">04 Immersive</a>
+    <a href="#route" data-for="ROUTE">05 Route</a>
+    <a href="#contact" data-for="CONTACT">06 Contact</a>
+  </nav>
+
+  <div class="readout" aria-hidden="true">
+    <span class="xyz" id="xyz">X +0.00  Y +1.90  Z +003.00</span>
+    <span><b id="chapter">HEADSET</b> / <span id="pct">000</span></span>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
 
   <main id="main">
-    <section class="hero" id="top" data-chapter="TRAILHEAD">
-      <div class="hero-inner">
-        <p class="kicker"><span class="dot"></span>Apple Vision Pro consultancy</p>
-        <h1 class="display">Your Vision Pro<br>app, built<br><em>right.</em></h1>
-        <div class="hero-side">
+    <section class="sec hero" id="top" data-chapter="HEADSET" data-z="2,-1">
+      <div class="hero-in rv-lines">
+        <p class="kicker"><i></i>Apple Vision Pro consultancy</p>
+        <h1 class="display blend">
+          <span class="ln"><span>Your Vision</span></span>
+          <span class="ln"><span style="--i:1">Pro app,</span></span>
+          <span class="ln"><span style="--i:2">built <em class="stroke" style="font-style:normal">right.</em></span></span>
+        </h1>
+        <div class="hero-foot">
           <p>Companies hire Dicyanin Labs to design, build and launch Apple Vision Pro apps: training simulations, product demos and immersive experiences. Our own apps on the App Store are the proof.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#contact">Book a call</a>
-            <a class="btn btn-ghost" href="#work">Shipped work</a>
+            <a class="btn btn-acid" href="#contact">Book a call</a>
+            <a class="btn" href="#work">Shipped work</a>
           </div>
         </div>
       </div>
-      <div class="scroll-cue" aria-hidden="true"><span>Climb</span><i></i></div>
+      <div class="cue" aria-hidden="true">Scroll</div>
     </section>
 
-    <section class="chapter chapter-left" id="valley" data-chapter="THE VALLEY">
-      <div class="card">
-        <p class="kicker">01 / Valley</p>
+    <section class="sec" data-chapter="HEADSET" data-z="-0.5,-3.6">
+      <div class="panel rv">
+        <span class="num">00</span>
+        <p class="kicker"><i></i>The demo</p>
         <h2>Most Vision Pro projects stall after the demo.</h2>
         <p>Hand tracking feels wrong, frame rate drops, App Review sends it back. We have solved each of these on our own shipped apps, so your project skips that learning curve.</p>
-        <p>The person who scopes your project writes the code.</p>
-        <ul class="chips"><li>visionOS</li><li>RealityKit</li><li>SwiftUI</li><li>ARKit</li><li>SharePlay</li><li>iOS</li><li>macOS</li></ul>
+        <p class="strong">The person who scopes your project writes the code.</p>
       </div>
     </section>
 
-    <section class="chapter chapter-lens" id="lens" data-chapter="THE LENS">
-      <div class="lens-stack">
-        <p class="kicker">02 / The lens</p>
-        <h2 class="display-md">Put your customers inside your product.</h2>
+    <section class="sec center" data-chapter="HEADSET" data-z="-9,-16">
+      <h2 class="display-md blend rv-lines">
+        <span class="ln"><span>Put your</span></span>
+        <span class="ln"><span style="--i:1">customers</span></span>
+        <span class="ln"><span style="--i:2">inside your</span></span>
+        <span class="ln"><span style="--i:3" class="stroke">product.</span></span>
+      </h2>
+    </section>
+
+    <div class="band" aria-hidden="true"><div data-speed="-0.35">visionOS <b>/</b> RealityKit <b>/</b> SwiftUI <b>/</b> ARKit <b>/</b> SharePlay <b>/</b> iOS <b>/</b> macOS <b>/</b> visionOS <b>/</b> RealityKit <b>/</b> SwiftUI <b>/</b> ARKit <b>/</b> SharePlay</div></div>
+
+    <section class="sec" id="work" data-chapter="WINDOWS" data-z="-23,-55">
+      <div class="head rv">
+        <p class="kicker"><i></i>01 / Windows / Shipped work</p>
+        <h2 class="display-md blend">Built and<br>shipped by us</h2>
+      </div>
+      <div class="rows">
+        <a class="row rv" href="https://apps.apple.com/us/app/spatial-boxing-pro/id6478447337" target="_blank" rel="noopener">
+          <span class="ix">01</span><img src="assets/img/apps/spatial-boxing.png" alt="Spatial Boxing app icon" loading="lazy" width="56" height="56">
+          <div><h3>Spatial Boxing</h3><span class="tg">Fitness · Hand tracking</span></div>
+          <p>Throw real punches at targets that read your hands. Timed rounds, combos and a progress log.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+        <a class="row rv" href="https://apps.apple.com/us/app/crayon-3d-sketching/id6739089826" target="_blank" rel="noopener">
+          <span class="ix">02</span><img src="assets/img/apps/crayon-ar.png" alt="Crayon.AR app icon" loading="lazy" width="56" height="56">
+          <div><h3>Crayon.AR</h3><span class="tg">SharePlay</span></div>
+          <p>Draw in 3D with friends in the same room or over FaceTime.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+        <a class="row rv" href="https://apps.apple.com/us/app/cyberzombies/id6770111930" target="_blank" rel="noopener">
+          <span class="ix">03</span><img src="assets/img/apps/cyberzombies.jpg" alt="CyberZombies app icon" loading="lazy" width="56" height="56">
+          <div><h3>CyberZombies</h3><span class="tg">Games</span></div>
+          <p>Aim with your hands and hold your living room against waves of zombies.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+        <a class="row rv" href="https://apps.apple.com/us/app/earth-eyes-pro/id6473753804" target="_blank" rel="noopener">
+          <span class="ix">04</span><img src="assets/img/apps/earth-eyes.png" alt="Earth Eyes Pro app icon" loading="lazy" width="56" height="56">
+          <div><h3>Earth Eyes Pro</h3><span class="tg">Education</span></div>
+          <p>Spin a full-size Earth and fly down to any place on it.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+        <a class="row rv" href="https://apps.apple.com/us/app/vision3d/id6738053111" target="_blank" rel="noopener">
+          <span class="ix">05</span><img src="assets/img/apps/vision3d.png" alt="Vision3D app icon" loading="lazy" width="56" height="56">
+          <div><h3>Vision3D</h3><span class="tg">Productivity</span></div>
+          <p>Open 3D models and walk around them at real scale.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+        <a class="row rv" href="https://apps.apple.com/us/app/spatial-model-viewer/id6475698595" target="_blank" rel="noopener">
+          <span class="ix">06</span><img src="assets/img/apps/model-viewer.png" alt="Spatial Model Viewer app icon" loading="lazy" width="56" height="56">
+          <div><h3>Spatial Model Viewer</h3><span class="tg">Productivity</span></div>
+          <p>Review USDZ and 3D files with measurements and section views.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="sub" id="betas">In beta on TestFlight</p>
+      <div class="rows">
+        <a class="row beta rv" href="https://testflight.apple.com/join/mfTXTsG6" target="_blank" rel="noopener">
+          <span class="ix">07</span><img src="assets/img/testflight/theia-terminal-1.webp" alt="Theia Terminal spatial terminal screenshot" loading="lazy">
+          <div><h3>Theia Terminal</h3><span class="tg">visionOS · Beta</span></div>
+          <p>A spatial terminal with holographic output and full keyboard support.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+        <a class="row beta rv" href="https://testflight.apple.com/join/mfmXdXEz" target="_blank" rel="noopener">
+          <span class="ix">08</span><img src="assets/img/testflight/izakaya-paint-1.webp" alt="Izakaya Paint screenshot" loading="lazy">
+          <div><h3>Izakaya Paint</h3><span class="tg">visionOS + iOS · Beta</span></div>
+          <p>Spatial painting with glowing brushes and floating ink.</p><span class="ar" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="right after">
+        <article class="panel rv">
+          <span class="num">S/01</span>
+          <p class="kicker"><i></i>Service</p>
+          <h2>Custom visionOS development</h2>
+          <p>Windows, volumes, full spaces, SharePlay, ARKit and RealityKit, from prototype to App Store.</p>
+          <ul class="ticks"><li>SwiftUI, RealityKit and ARKit</li><li>Hands-only interaction design</li><li>Multiplayer and SharePlay</li><li>App Store submission and support</li></ul>
+        </article>
       </div>
     </section>
 
-    <section class="chapter chapter-right" id="ridge" data-chapter="THE RIDGE">
-      <div class="card card-hud">
-        <p class="kicker">03 / Ridge</p>
-        <h2>What clients hire us for</h2>
-        <ol class="caps">
-          <li><b>01</b><div><h3>Simulation and training</h3><p>Step-by-step procedures and scenarios that score each trainee.</p></div></li>
-          <li><b>02</b><div><h3>Immersive apps and games</h3><p>Hand-controlled games and shared SharePlay rooms.</p></div></li>
-          <li><b>03</b><div><h3>Spatial product experiences</h3><p>Configurators and sales demos that show a product at full size.</p></div></li>
-          <li><b>04</b><div><h3>Performance and platform depth</h3><p>Hand tracking, shaders, physics and multiplayer that hold 90 fps.</p></div></li>
-        </ol>
+    <section class="sec" id="services" data-chapter="VOLUME" data-z="-64,-87">
+      <article class="panel rv">
+        <span class="num">S/02</span>
+        <p class="kicker"><i></i>02 / Volume / Service</p>
+        <h2>Simulation and training systems</h2>
+        <p>Guided procedures and repeatable scenarios that score each trainee. Built on your content and safety rules.</p>
+        <ul class="ticks"><li>Scenario and interaction design</li><li>Hand-tracked task validation</li><li>Progress and assessment data</li><li>Device deployment and MDM guidance</li></ul>
+      </article>
+    </section>
+
+    <section class="sec right" id="hands" data-chapter="HANDS" data-z="-99,-111">
+      <article class="panel rv">
+        <span class="num">S/03</span>
+        <p class="kicker"><i></i>03 / Hands / Service</p>
+        <h2>Audits, performance and team support</h2>
+        <p>Code review, frame-time profiling and fixes for an existing visionOS app. Hand tracking, shaders, physics and multiplayer that hold 90 fps.</p>
+        <ul class="ticks"><li>On-device performance profiling</li><li>Hand tracking and comfort review</li><li>Architecture and code review</li><li>Pairing and knowledge transfer</li></ul>
+      </article>
+    </section>
+
+    <section class="sec" id="open-source" data-chapter="HANDS" data-z="-113,-125">
+      <div class="head rv">
+        <p class="kicker"><i></i>Open source / MIT</p>
+        <h2 class="display-md blend">Open-source<br>Swift packages</h2>
+      </div>
+      <div class="pkgs rv">
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninThumbController" target="_blank" rel="noopener"><span>Input</span><h3>DicyaninThumbController</h3><p>Advanced thumb controller for visionOS spatial interactions.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninHandTracking" target="_blank" rel="noopener"><span>Input</span><h3>DicyaninHandTracking</h3><p>Precise hand tracking utilities for visionOS.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninMockHandTracking" target="_blank" rel="noopener"><span>Input</span><h3>DicyaninMockHandTracking</h3><p>Mock hand poses, pinches and a webcam runner for the visionOS simulator.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninSimulatorInput" target="_blank" rel="noopener"><span>Input</span><h3>DicyaninSimulatorInput</h3><p>iPhone or Mac webcam as a body and hand controller for the simulator.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninSharePlay" target="_blank" rel="noopener"><span>Social</span><h3>DicyaninSharePlay</h3><p>SharePlay integration for collaborative spatial experiences.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninMultiPeer" target="_blank" rel="noopener"><span>Social</span><h3>DicyaninMultiPeer</h3><p>Peer-to-peer connectivity and synchronized state for visionOS.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninEntityDebugger" target="_blank" rel="noopener"><span>Debug</span><h3>DicyaninEntityDebugger</h3><p>Inspect and visualize RealityKit entity hierarchies in real time.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninARKitSession" target="_blank" rel="noopener"><span>Core</span><h3>DicyaninARKitSession</h3><p>ARKit session lifecycle, configuration and error handling.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninComicText3DEffect" target="_blank" rel="noopener"><span>Core</span><h3>DicyaninComicText3DEffect</h3><p>Comic-book style 3D text effects for RealityKit.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/DicyaninLabsMoCapRecording" target="_blank" rel="noopener"><span>Core</span><h3>DicyaninLabsMoCapRecording</h3><p>Full-body motion capture recording, export and playback.</p></a>
+        <a class="pkg" href="https://github.com/hunterh37/dicyanintoonshader" target="_blank" rel="noopener"><span>Core</span><h3>DicyaninToonShader</h3><p>Cel shading and inverted-hull outlines for RealityKit.</p></a>
       </div>
     </section>
 
-    <section class="chapter chapter-left" id="cloudline" data-chapter="CLOUD LINE">
-      <div class="card card-hud">
-        <p class="kicker">04 / Cloud line</p>
-        <h2>From first call to launch</h2>
-        <ol class="route">
-          <li><b>Recon</b><p>One call on goals and constraints. You get a written scope and a fixed price for phase one.</p></li>
-          <li><b>Base camp</b><p>A prototype you can wear within three weeks.</p></li>
-          <li><b>Ascent</b><p>A new TestFlight build every week, in a repo you own.</p></li>
-          <li><b>Summit</b><p>App Store or enterprise release, store assets, and code your team can maintain.</p></li>
-        </ol>
+    <section class="sec" id="immersive" data-chapter="IMMERSIVE" data-z="-127,-133">
+      <article class="panel rv">
+        <span class="num">S/04</span>
+        <p class="kicker"><i></i>04 / Immersive / Service</p>
+        <h2>Spatial product experiences</h2>
+        <p>Configurators and sales demos that put the product in the room at full size.</p>
+        <ul class="ticks"><li>3D product visualization</li><li>Volumetric launch sequences</li><li>Marketing site and capture assets</li><li>Event and demo hardening</li></ul>
+      </article>
+    </section>
+
+    <section class="sec cross" data-chapter="IMMERSIVE" data-z="-134,-152">
+      <div>
+        <h2 class="display-md blend rv-lines">
+          <span class="ln"><span>Immersive</span></span>
+          <span class="ln"><span style="--i:1">apps and</span></span>
+          <span class="ln"><span style="--i:2" class="stroke">games</span></span>
+        </h2>
+        <p class="rv">Hand-controlled games and shared SharePlay rooms.</p>
       </div>
     </section>
 
-    <section class="chapter chapter-summit" id="summit" data-chapter="SUMMIT">
-      <div class="summit-stack">
-        <p class="kicker">05 / Summit</p>
-        <h2 class="display-md">Our own apps prove the work.</h2>
-        <a class="btn btn-primary" href="#work">See the work</a>
+    <section class="sec" id="route" data-chapter="ROUTE" data-z="-154,-228">
+      <div class="head rv">
+        <p class="kicker"><i></i>05 / Route</p>
+        <h2 class="display-md blend">From first call<br>to launch</h2>
       </div>
+      <ol class="steps">
+        <li class="step rv"><span class="big" aria-hidden="true">01</span><div class="panel"><h2>Recon</h2><p>One call on goals and constraints. You get a written scope and a fixed price for phase one.</p></div></li>
+        <li class="step rv"><span class="big" aria-hidden="true">02</span><div class="panel"><h2>Prototype</h2><p>A prototype you can wear within three weeks.</p></div></li>
+        <li class="step rv"><span class="big" aria-hidden="true">03</span><div class="panel"><h2>Weekly builds</h2><p>A new TestFlight build every week, in a repo you own.</p></div></li>
+        <li class="step rv"><span class="big" aria-hidden="true">04</span><div class="panel"><h2>Launch</h2><p>App Store or enterprise release, store assets, and code your team can maintain.</p></div></li>
+      </ol>
     </section>
 
-    <div class="catalog">
-      <section class="block" id="work" data-chapter="CATALOG">
-        <div class="block-head">
-          <p class="kicker">Shipped work</p>
-          <h2>Built and shipped by us</h2>
-        </div>
-        <div class="featured-grid">
-          <a class="app-card app-card-wide" href="https://apps.apple.com/us/app/spatial-boxing-pro/id6478447337" target="_blank" rel="noopener">
-            <img src="assets/img/apps/spatial-boxing.png" alt="Spatial Boxing app icon" loading="lazy" width="96" height="96">
-            <div class="app-meta"><span class="app-tag">Fitness · Hand tracking</span><h3>Spatial Boxing</h3><p>Throw real punches at targets that read your hands. Timed rounds, combos and a progress log.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="app-card" href="https://apps.apple.com/us/app/crayon-3d-sketching/id6739089826" target="_blank" rel="noopener">
-            <img src="assets/img/apps/crayon-ar.png" alt="Crayon.AR app icon" loading="lazy" width="80" height="80">
-            <div class="app-meta"><span class="app-tag">SharePlay</span><h3>Crayon.AR</h3><p>Draw in 3D with friends in the same room or over FaceTime.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="app-card" href="https://apps.apple.com/us/app/cyberzombies/id6770111930" target="_blank" rel="noopener">
-            <img src="assets/img/apps/cyberzombies.jpg" alt="CyberZombies app icon" loading="lazy" width="80" height="80">
-            <div class="app-meta"><span class="app-tag">Games</span><h3>CyberZombies</h3><p>Aim with your hands and hold your living room against waves of zombies.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="app-card" href="https://apps.apple.com/us/app/earth-eyes-pro/id6473753804" target="_blank" rel="noopener">
-            <img src="assets/img/apps/earth-eyes.png" alt="Earth Eyes Pro app icon" loading="lazy" width="80" height="80">
-            <div class="app-meta"><span class="app-tag">Education</span><h3>Earth Eyes Pro</h3><p>Spin a full-size Earth and fly down to any place on it.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="app-card" href="https://apps.apple.com/us/app/vision3d/id6738053111" target="_blank" rel="noopener">
-            <img src="assets/img/apps/vision3d.png" alt="Vision3D app icon" loading="lazy" width="80" height="80">
-            <div class="app-meta"><span class="app-tag">Productivity</span><h3>Vision3D</h3><p>Open 3D models and walk around them at real scale.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="app-card" href="https://apps.apple.com/us/app/spatial-model-viewer/id6475698595" target="_blank" rel="noopener">
-            <img src="assets/img/apps/model-viewer.png" alt="Spatial Model Viewer app icon" loading="lazy" width="80" height="80">
-            <div class="app-meta"><span class="app-tag">Productivity</span><h3>Spatial Model Viewer</h3><p>Review USDZ and 3D files with measurements and section views.</p></div><span class="app-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="block" id="betas" data-chapter="CATALOG">
-        <div class="block-head">
-          <p class="kicker">TestFlight</p>
-          <h2>In beta</h2>
-        </div>
-        <div class="beta-grid">
-            <a class="beta-card" href="https://testflight.apple.com/join/mfTXTsG6" target="_blank" rel="noopener">
-              <img src="assets/img/testflight/theia-terminal-1.webp" alt="Theia Terminal spatial terminal screenshot" loading="lazy">
-              <div><span class="app-tag">visionOS · Beta</span><h4>Theia Terminal</h4><p>A spatial terminal with holographic output and full keyboard support.</p></div>
-            </a>
-            <a class="beta-card" href="https://testflight.apple.com/join/mfmXdXEz" target="_blank" rel="noopener">
-              <img src="assets/img/testflight/izakaya-paint-1.webp" alt="Izakaya Paint screenshot" loading="lazy">
-              <div><span class="app-tag">visionOS + iOS · Beta</span><h4>Izakaya Paint</h4><p>Spatial painting with glowing brushes and floating ink.</p></div>
-            </a>
+    <section class="sec contact" id="contact" data-chapter="CONTACT" data-z="-230,-238">
+      <p class="kicker rv"><i></i>06 / Taking new projects</p>
+      <h2 class="display-md blend rv">Have a Vision Pro project in mind?</h2>
+      <div class="lead">
+        <form class="panel form rv" id="lead-form" action="https://formsubmit.co/hunterh.online@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New Vision Pro project lead">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="two">
+            <label>Name<input name="name" required autocomplete="name"></label>
+            <label>Company<input name="company" required autocomplete="organization"></label>
           </div>
-      </section>
-
-      <section class="block" id="open-source" data-chapter="CATALOG">
-        <div class="block-head">
-          <p class="kicker">Open source / MIT</p>
-          <h2>Open-source Swift packages</h2>
-        </div>
-        <div class="package-grid">
-          <a class="package" href="https://github.com/hunterh37/DicyaninThumbController" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninThumbController</h3><p>Advanced thumb controller for visionOS spatial interactions.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninHandTracking" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninHandTracking</h3><p>Precise hand tracking utilities for visionOS.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninMockHandTracking" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninMockHandTracking</h3><p>Mock hand poses, pinches and a webcam runner for the visionOS simulator.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninSimulatorInput" target="_blank" rel="noopener"><span class="pkg-cat">Input</span><h3>DicyaninSimulatorInput</h3><p>iPhone or Mac webcam as a body and hand controller for the simulator.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninSharePlay" target="_blank" rel="noopener"><span class="pkg-cat">Social</span><h3>DicyaninSharePlay</h3><p>SharePlay integration for collaborative spatial experiences.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninMultiPeer" target="_blank" rel="noopener"><span class="pkg-cat">Social</span><h3>DicyaninMultiPeer</h3><p>Peer-to-peer connectivity and synchronized state for visionOS.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninEntityDebugger" target="_blank" rel="noopener"><span class="pkg-cat">Debug</span><h3>DicyaninEntityDebugger</h3><p>Inspect and visualize RealityKit entity hierarchies in real time.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninARKitSession" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninARKitSession</h3><p>ARKit session lifecycle, configuration and error handling.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninComicText3DEffect" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninComicText3DEffect</h3><p>Comic-book style 3D text effects for RealityKit.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/DicyaninLabsMoCapRecording" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninLabsMoCapRecording</h3><p>Full-body motion capture recording, export and playback.</p><span class="pkg-link">View repository ↗</span></a>
-          <a class="package" href="https://github.com/hunterh37/dicyanintoonshader" target="_blank" rel="noopener"><span class="pkg-cat">Core</span><h3>DicyaninToonShader</h3><p>Cel shading and inverted-hull outlines for RealityKit.</p><span class="pkg-link">View repository ↗</span></a>
-        </div>
-      </section>
-
-      <section class="block" id="services" data-chapter="CATALOG">
-        <div class="block-head">
-          <p class="kicker">Enterprise services</p>
-          <h2>Services</h2>
-        </div>
-        <div class="service-grid">
-          <article class="service-card">
-            <span class="service-num">01</span>
-            <h3>Simulation & training systems</h3>
-            <p>Guided procedures and repeatable scenarios that score each trainee. Built on your content and safety rules.</p>
-            <ul><li>Scenario and interaction design</li><li>Hand-tracked task validation</li><li>Progress and assessment data</li><li>Device deployment and MDM guidance</li></ul>
-          </article>
-          <article class="service-card">
-            <span class="service-num">02</span>
-            <h3>Custom visionOS development</h3>
-            <p>Windows, volumes, full spaces, SharePlay, ARKit and RealityKit, from prototype to App Store.</p>
-            <ul><li>SwiftUI, RealityKit and ARKit</li><li>Hands-only interaction design</li><li>Multiplayer and SharePlay</li><li>App Store submission and support</li></ul>
-          </article>
-          <article class="service-card">
-            <span class="service-num">03</span>
-            <h3>Spatial product experiences</h3>
-            <p>Configurators and sales demos that put the product in the room at full size.</p>
-            <ul><li>3D product visualization</li><li>Volumetric launch sequences</li><li>Marketing site and capture assets</li><li>Event and demo hardening</li></ul>
-          </article>
-          <article class="service-card">
-            <span class="service-num">04</span>
-            <h3>Audits, performance & team support</h3>
-            <p>Code review, frame-time profiling and fixes for an existing visionOS app.</p>
-            <ul><li>On-device performance profiling</li><li>Hand tracking and comfort review</li><li>Architecture and code review</li><li>Pairing and knowledge transfer</li></ul>
-          </article>
-        </div>
-        
-      </section>
-
-      <section class="block contact" id="contact" data-chapter="CONTACT">
-        <p class="kicker"><span class="dot"></span>Taking new projects</p>
-        <h2 class="display-md">Have a Vision Pro project in mind?</h2>
-        <div class="lead-grid">
-          <form class="lead-form" id="lead-form" action="https://formsubmit.co/hunterh.online@gmail.com" method="POST">
-            <input type="hidden" name="_subject" value="New Vision Pro project lead">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="false">
-            <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
-            <div class="row2">
-              <label>Name<input name="name" required autocomplete="name"></label>
-              <label>Company<input name="company" required autocomplete="organization"></label>
-            </div>
-            <label>Email<input type="email" name="email" required autocomplete="email"></label>
-            <label>What should people do in the headset?<textarea name="project" rows="4" required placeholder="Train technicians on a repair procedure, show buyers our product at full size..."></textarea></label>
-            <div class="row2">
-              <label>Budget<select name="budget" required><option value="">Select</option><option>Under $10k</option><option>$10k to $25k</option><option>$25k to $75k</option><option>$75k to $150k</option><option>$150k+</option></select></label>
-              <label>Timeline<select name="timeline" required><option value="">Select</option><option>ASAP</option><option>1 to 3 months</option><option>3 to 6 months</option><option>Exploring</option></select></label>
-            </div>
-            <button class="btn3d btn3d-mint" type="submit">Send project details</button>
-            <p class="form-status" role="status" aria-live="polite"></p>
-          </form>
-          <aside class="call-card">
-            <span class="call-badge"><span class="dot"></span>20 min · Free</span>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <label>What should people do in the headset?<textarea name="project" rows="4" required placeholder="Train technicians on a repair procedure, show buyers our product at full size..."></textarea></label>
+          <div class="two">
+            <label>Budget<select name="budget" required><option value="">Select</option><option>Under $10k</option><option>$10k to $25k</option><option>$25k to $75k</option><option>$75k to $150k</option><option>$150k+</option></select></label>
+            <label>Timeline<select name="timeline" required><option value="">Select</option><option>ASAP</option><option>1 to 3 months</option><option>3 to 6 months</option><option>Exploring</option></select></label>
+          </div>
+          <button class="btn btn-acid" type="submit">Send project details</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <aside class="side">
+          <div class="panel rv">
+            <p class="kicker"><i></i>30 min / Free</p>
             <h3>Prefer to talk it through?</h3>
             <p>Book a call. You leave with a rough scope, a price range and a start date.</p>
-            <a class="btn3d btn3d-light" href="https://cal.com/dicyaninlabs/20min" target="_blank" rel="noopener">Book a 20 min call</a>
-            <small>Reply to form leads within two business days.</small>
-          </aside>
-        </div>
-
-        <div class="social">
-          <div class="social-head">
-            <img class="avatar" src="assets/img/brand/hunter.jpg" alt="Hunter Harris wearing Apple Vision Pro" width="120" height="120">
-            <div>
-              <h3>Hunter Harris</h3>
-              <p>Founder, Dicyanin Labs. Building on Vision Pro since day one. DMs open.</p>
+            <a class="btn" href="https://cal.com/hunter-harris-d2lvny/30min" target="_blank" rel="noopener">Book a 30 min call</a>
+          </div>
+          <div class="panel rv">
+            <div class="who">
+              <img src="assets/img/brand/hunter.jpg" alt="Hunter Harris wearing Apple Vision Pro" width="68" height="68" loading="lazy">
+              <div>
+                <h3>Hunter Harris</h3>
+                <p>Founder, Dicyanin Labs. Building on Vision Pro since day one.</p>
+              </div>
+            </div>
+            <div class="links">
+              <a class="btn" href="https://www.linkedin.com/in/hunt3r-harris/" target="_blank" rel="noopener">LinkedIn</a>
+              <a class="btn" href="https://x.com/hunter_spatial" target="_blank" rel="noopener">X</a>
             </div>
           </div>
-          <div class="social-cards">
-            <a class="sc sc-li" href="https://www.linkedin.com/in/hunt3r-harris/" target="_blank" rel="noopener">
-              <div class="sc-banner"></div>
-              <img class="sc-pic" src="assets/img/brand/hunter.jpg" alt="" width="72" height="72">
-              <div class="sc-body">
-                <strong>Hunter Harris <span class="li-badge">in</span></strong>
-                <span>Apple Vision Pro developer · Founder at Dicyanin Labs</span>
-                <small>500+ connections</small>
-              </div>
-              <div class="sc-actions"><span class="pill pill-li">Message</span><span class="pill pill-li-o">+ Connect</span></div>
-            </a>
-            <a class="sc sc-x" href="https://x.com/hunter_spatial" target="_blank" rel="noopener">
-              <div class="sc-banner"></div>
-              <img class="sc-pic" src="assets/img/brand/hunter.jpg" alt="" width="72" height="72">
-              <div class="sc-body">
-                <strong>Hunter <svg class="xv" viewBox="0 0 22 22" aria-hidden="true"><path fill="#1d9bf0" d="M20.4 11c0-1.3-.8-2.5-2-3 .4-1.2.1-2.6-.8-3.5s-2.3-1.2-3.5-.8c-.5-1.2-1.7-2-3-2s-2.5.8-3 2c-1.2-.4-2.6-.1-3.5.8s-1.2 2.3-.8 3.5c-1.2.5-2 1.7-2 3s.8 2.5 2 3c-.4 1.2-.1 2.6.8 3.5s2.3 1.2 3.5.8c.5 1.2 1.7 2 3 2s2.5-.8 3-2c1.2.4 2.6.1 3.5-.8s1.2-2.3.8-3.5c1.2-.5 2-1.7 2-3z"/><path fill="#fff" d="M9.6 14.6 6.4 11.4l1.3-1.3 1.9 1.9 4.6-4.6 1.3 1.3z"/></svg></strong>
-                <span>@hunter_spatial</span>
-                <small>Shipping Vision Pro apps in public.</small>
-              </div>
-              <div class="sc-actions"><span class="pill pill-x-o">✉</span><span class="pill pill-x">Follow</span></div>
-            </a>
-          </div>
-        </div>
-      </section>
+        </aside>
+      </div>
 
-      <footer class="site-footer">
-        <a class="brand" href="#top">
-          <img src="assets/img/brand/dicyanin-labs-logo-inline.png" alt="" width="26" height="26">
-          <span>Dicyanin Labs</span>
-        </a>
+      <footer class="foot">
+        <a class="brand" href="#top"><i></i>Dicyanin Labs</a>
         <nav aria-label="Footer">
           <a href="#work">Work</a>
-          <a href="#open-source">Open source</a>
           <a href="#services">Services</a>
+          <a href="#open-source">Open source</a>
           <a href="#contact">Contact</a>
           <a href="https://github.com/hunterh37" target="_blank" rel="noopener">GitHub</a>
         </nav>
         <p>© 2026 Dicyanin Labs</p>
       </footer>
-    </div>
+    </section>
   </main>
 
   <script type="importmap">
   { "imports": { "three": "./assets/vendor/three.module.js" } }
   </script>
-  <script type="module" src="assets/js/world.js"></script>
-  <script src="assets/js/site.js" defer></script>
+  <script type="module" src="assets/v2/world.js"></script>
+  <script src="assets/v2/site.js" defer></script>
 </body>
 </html>
