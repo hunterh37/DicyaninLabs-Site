@@ -1,0 +1,16 @@
+ desi1. FORM ACTIVATION (one time)
+   - Open https://dicyaninlabs.com/#contact (or hunterh37.github.io/DicyaninLabs-Site/#contact)
+   - Submit the form once with test values.
+   - Gmail hunterh.online@gmail.com gets "Action Required: Activate FormSubmit". Click Activate.
+   - Every later submission arrives in that inbox.
+
+2. CAL.COM (one time)
+   - Sign up at https://cal.com with hunterh.online@gmail.com
+   - Username:     dicyaninlabs
+   - Connect Google Calendar.
+   - Event Types > New:
+       Title:    Vision Pro project call
+       URL slug: 20min
+       Duration: 20
+   - Button already links to https://cal.com/dicyaninlabs/20min
+   - If username dicyaninlabs is taken, send the new link to swap.
