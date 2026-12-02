@@ -314,3 +314,6 @@ main { position: relative; z-index: 10; }
   .founder .socials { grid-column: 1 / -1; justify-content: flex-start; }
 }
 @media (max-width: 520px) { .founder { grid-template-columns: 1fr; } .founder img { width: 96px; height: 96px; } }
+.intro-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9999; background: #000; pointer-events: auto; transition: opacity .4s ease; }
+body.intro .hero-in, body.intro .top { opacity: 0; }
+.top { transition: opacity .6s ease; }
