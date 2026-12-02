@@ -3,27 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dicyanin Labs | Apple Vision Pro Apps, Simulation & Spatial Engineering</title>
-  <meta name="description" content="Dicyanin Labs designs and ships Apple Vision Pro software: enterprise simulation and training, immersive apps and games, spatial UI, hand tracking, and open-source visionOS tools.">
+  <title>Dicyanin Labs | Apple Vision Pro App Development Studio</title>
+  <meta name="description" content="Apple Vision Pro app development studio. Dicyanin Labs designs, builds and launches visionOS apps: enterprise training simulations, product demos and immersive apps. Prototype in 3 weeks.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#020403">
   <meta name="author" content="Dicyanin Labs">
+  <meta name="keywords" content="Apple Vision Pro app development, visionOS developer, Vision Pro agency, visionOS app studio, RealityKit developer, enterprise VR training simulation, spatial computing studio">
   <link rel="canonical" href="https://dicyaninlabs.com/">
+  <link rel="alternate" type="text/plain" title="LLM summary" href="https://dicyaninlabs.com/llms.txt">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/img/brand/favicon-16.png">
   <link rel="apple-touch-icon" href="assets/img/brand/icon-180.png">
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="assets/vendor/three.module.js" as="script" crossorigin>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dicyanin Labs">
-  <meta property="og:title" content="Dicyanin Labs | Spatial software, shipped.">
-  <meta property="og:description" content="Apple Vision Pro simulation, training and immersive app development, plus open-source visionOS packages.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Dicyanin Labs | Apple Vision Pro App Development Studio">
+  <meta property="og:description" content="Training simulations, product demos and immersive apps for Apple Vision Pro. Prototype in 3 weeks, weekly TestFlight builds.">
   <meta property="og:url" content="https://dicyaninlabs.com/">
-  <meta property="og:image" content="https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png">
+  <meta property="og:image" content="https://dicyaninlabs.com/assets/img/brand/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dicyanin Labs, Apple Vision Pro app development studio">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@dicyaninlabs">
-  <meta name="twitter:title" content="Dicyanin Labs | Spatial software, shipped.">
-  <meta name="twitter:description" content="Apple Vision Pro simulation, training and immersive app development since 2023.">
-  <meta name="twitter:image" content="https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png">
+  <meta name="twitter:creator" content="@hunter_spatial">
+  <meta name="twitter:title" content="Dicyanin Labs | Apple Vision Pro App Development Studio">
+  <meta name="twitter:description" content="Training simulations, product demos and immersive apps for Apple Vision Pro.">
+  <meta name="twitter:image" content="https://dicyaninlabs.com/assets/img/brand/og.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,31 +40,594 @@
   <link rel="stylesheet" href="assets/v2/styles.css">
 
   <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
   {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "name": "Dicyanin Labs",
-    "url": "https://dicyaninlabs.com/",
-    "logo": "https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png",
-    "description": "Studio building Apple Vision Pro simulations, training systems, immersive apps and open-source visionOS tools.",
-    "foundingDate": "2023",
-    "sameAs": [
-      "https://github.com/hunterh37",
-      "https://x.com/hunter_spatial",
-      "https://x.com/dicyaninlabs"
-    ],
-    "knowsAbout": [
-      "Apple Vision Pro development", "visionOS", "RealityKit",
-      "ARKit hand tracking", "Spatial computing simulation",
-      "Enterprise training simulation", "SharePlay", "SwiftUI"
-    ],
-    "makesOffer": [
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Vision Pro simulation and training systems" } },
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom visionOS application development" } },
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Spatial UI and UX design" } },
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "visionOS performance and code audits" } }
+   "@type": [
+    "Organization",
+    "ProfessionalService"
+   ],
+   "@id": "https://dicyaninlabs.com/#org",
+   "name": "Dicyanin Labs",
+   "alternateName": "Dicyanin Labs Apple Vision Pro Studio",
+   "url": "https://dicyaninlabs.com/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png"
+   },
+   "image": "https://dicyaninlabs.com/assets/img/brand/og.jpg",
+   "description": "Apple Vision Pro development studio. Designs, builds and launches visionOS apps for companies: training simulations, product demos, spatial product experiences and immersive apps and games.",
+   "slogan": "Your Vision Pro app, built right.",
+   "foundingDate": "2023",
+   "founder": {
+    "@id": "https://dicyaninlabs.com/#founder"
+   },
+   "areaServed": "Worldwide",
+   "priceRange": "$10k-$150k+",
+   "sameAs": [
+    "https://github.com/hunterh37",
+    "https://x.com/dicyaninlabs",
+    "https://x.com/hunter_spatial",
+    "https://www.linkedin.com/in/hunt3r-harris/"
+   ],
+   "knowsAbout": [
+    "Apple Vision Pro development",
+    "visionOS",
+    "RealityKit",
+    "SwiftUI",
+    "ARKit hand tracking",
+    "SharePlay",
+    "Spatial computing",
+    "Enterprise training simulation",
+    "Immersive app development",
+    "Mixed reality",
+    "3D product visualization",
+    "visionOS performance optimization"
+   ],
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "sales",
+    "url": "https://cal.com/hunter-harris-d2lvny/30min",
+    "availableLanguage": "en"
+   },
+   "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Vision Pro development services",
+    "itemListElement": [
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Custom visionOS development",
+       "description": "Windows, volumes, full spaces, SharePlay, ARKit and RealityKit, from prototype to App Store.",
+       "serviceType": "Apple Vision Pro app development",
+       "provider": {
+        "@id": "https://dicyaninlabs.com/#org"
+       }
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Vision Pro simulation and training systems",
+       "description": "Guided procedures and repeatable scenarios that score each trainee, built on client content and safety rules.",
+       "serviceType": "Apple Vision Pro app development",
+       "provider": {
+        "@id": "https://dicyaninlabs.com/#org"
+       }
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "visionOS audits, performance and team support",
+       "description": "Code review, frame-time profiling and fixes for existing visionOS apps that hold 90 fps.",
+       "serviceType": "Apple Vision Pro app development",
+       "provider": {
+        "@id": "https://dicyaninlabs.com/#org"
+       }
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@type": "Service",
+       "name": "Spatial product experiences",
+       "description": "Configurators and sales demos that put the product in the room at full size.",
+       "serviceType": "Apple Vision Pro app development",
+       "provider": {
+        "@id": "https://dicyaninlabs.com/#org"
+       }
+      }
+     }
     ]
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://dicyaninlabs.com/#founder",
+   "name": "Hunter Harris",
+   "jobTitle": "Founder",
+   "worksFor": {
+    "@id": "https://dicyaninlabs.com/#org"
+   },
+   "sameAs": [
+    "https://www.linkedin.com/in/hunt3r-harris/",
+    "https://x.com/hunter_spatial",
+    "https://github.com/hunterh37"
+   ],
+   "knowsAbout": [
+    "visionOS",
+    "RealityKit",
+    "Apple Vision Pro"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://dicyaninlabs.com/#website",
+   "url": "https://dicyaninlabs.com/",
+   "name": "Dicyanin Labs",
+   "publisher": {
+    "@id": "https://dicyaninlabs.com/#org"
+   },
+   "inLanguage": "en"
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://dicyaninlabs.com/#webpage",
+   "url": "https://dicyaninlabs.com/",
+   "name": "Dicyanin Labs | Apple Vision Pro App Development Studio",
+   "isPartOf": {
+    "@id": "https://dicyaninlabs.com/#website"
+   },
+   "about": {
+    "@id": "https://dicyaninlabs.com/#org"
+   },
+   "primaryImageOfPage": "https://dicyaninlabs.com/assets/img/brand/og.jpg",
+   "dateModified": "2026-12-02"
+  },
+  {
+   "@type": "ItemList",
+   "@id": "https://dicyaninlabs.com/#apps",
+   "name": "Apple Vision Pro apps shipped by Dicyanin Labs",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Crayon.AR",
+      "url": "https://apps.apple.com/us/app/crayon-3d-sketching/id6739089826",
+      "image": "https://dicyaninlabs.com/assets/img/apps/crayon-ar.png",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "SharePlay",
+      "description": "Draw in 3D with friends in the same room or over FaceTime.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/crayon-3d-sketching/id6739089826"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Vision3D",
+      "url": "https://apps.apple.com/us/app/vision3d/id6738053111",
+      "image": "https://dicyaninlabs.com/assets/img/apps/vision3d.png",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Productivity",
+      "description": "Open 3D models and walk around them at real scale.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/vision3d/id6738053111"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "CyberZombies",
+      "url": "https://apps.apple.com/us/app/cyberzombies/id6770111930",
+      "image": "https://dicyaninlabs.com/assets/img/apps/cyberzombies.jpg",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Games",
+      "description": "Aim with your hands and hold your living room against waves of zombies.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/cyberzombies/id6770111930"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Reality Builder 3D",
+      "url": "https://apps.apple.com/us/app/reality-builder-3d/id6823339974",
+      "image": "https://dicyaninlabs.com/assets/img/apps/reality-builder-3d.jpg",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Design",
+      "description": "Room designer, floor plan tool and city builder. Build on iPhone, walk it in the headset.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/reality-builder-3d/id6823339974"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Spatial Boxing",
+      "url": "https://apps.apple.com/us/app/spatial-boxing-pro/id6478447337",
+      "image": "https://dicyaninlabs.com/assets/img/apps/spatial-boxing.png",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Fitness",
+      "description": "Throw real punches at targets that read your hands. Timed rounds, combos and a progress log.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/spatial-boxing-pro/id6478447337"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "ShutterLab",
+      "url": "https://apps.apple.com/us/app/shutterlab-photography-class/id6823874007",
+      "image": "https://dicyaninlabs.com/assets/img/apps/shutterlab.jpg",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Education",
+      "description": "Learn real camera settings by shooting photos inside 3D scenes.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/shutterlab-photography-class/id6823874007"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Safari House",
+      "url": "https://apps.apple.com/us/app/safari-house/id6818615268",
+      "image": "https://dicyaninlabs.com/assets/img/apps/safari-house.jpg",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Scene reconstruction",
+      "description": "Scans your walls and rebuilds the room as a safari lodge with animals outside.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/safari-house/id6818615268"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Drone Arena",
+      "url": "https://apps.apple.com/us/app/drone-arena/id6753620194",
+      "image": "https://dicyaninlabs.com/assets/img/apps/drone-arena.jpg",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Games",
+      "description": "Fly delivery drones through your real living room.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/drone-arena/id6753620194"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 9,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Earth Eyes Pro",
+      "url": "https://apps.apple.com/us/app/earth-eyes-pro/id6473753804",
+      "image": "https://dicyaninlabs.com/assets/img/apps/earth-eyes.png",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Education",
+      "description": "Spin a full-size Earth and fly down to any place on it.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/earth-eyes-pro/id6473753804"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 10,
+     "item": {
+      "@type": "SoftwareApplication",
+      "name": "Spatial Model Viewer",
+      "url": "https://apps.apple.com/us/app/spatial-model-viewer/id6475698595",
+      "image": "https://dicyaninlabs.com/assets/img/apps/model-viewer.png",
+      "operatingSystem": "visionOS",
+      "applicationCategory": "Productivity",
+      "description": "Review USDZ and 3D files with measurements and section views.",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      },
+      "offers": {
+       "@type": "Offer",
+       "url": "https://apps.apple.com/us/app/spatial-model-viewer/id6475698595"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "@type": "ItemList",
+   "name": "Open-source visionOS Swift packages by Dicyanin Labs",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninThumbController",
+      "codeRepository": "https://github.com/hunterh37/DicyaninThumbController",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninHandTracking",
+      "codeRepository": "https://github.com/hunterh37/DicyaninHandTracking",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninMockHandTracking",
+      "codeRepository": "https://github.com/hunterh37/DicyaninMockHandTracking",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninSimulatorInput",
+      "codeRepository": "https://github.com/hunterh37/DicyaninSimulatorInput",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninSharePlay",
+      "codeRepository": "https://github.com/hunterh37/DicyaninSharePlay",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninMultiPeer",
+      "codeRepository": "https://github.com/hunterh37/DicyaninMultiPeer",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninEntityDebugger",
+      "codeRepository": "https://github.com/hunterh37/DicyaninEntityDebugger",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninARKitSession",
+      "codeRepository": "https://github.com/hunterh37/DicyaninARKitSession",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 9,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninComicText3DEffect",
+      "codeRepository": "https://github.com/hunterh37/DicyaninComicText3DEffect",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 10,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninLabsMoCapRecording",
+      "codeRepository": "https://github.com/hunterh37/DicyaninLabsMoCapRecording",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 11,
+     "item": {
+      "@type": "SoftwareSourceCode",
+      "name": "DicyaninToonShader",
+      "codeRepository": "https://github.com/hunterh37/dicyanintoonshader",
+      "programmingLanguage": "Swift",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+       "@id": "https://dicyaninlabs.com/#org"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://dicyaninlabs.com/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What does Dicyanin Labs do?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Dicyanin Labs is an Apple Vision Pro development studio. It designs, builds and launches visionOS apps for companies: training simulations, product demos, spatial product experiences and immersive apps and games."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How much does a Vision Pro app cost to build?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Projects range from under $10k for audits and small prototypes to $150k+ for full enterprise simulation systems. Every project starts with a recon call, a written scope and a fixed price for phase one."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How long does it take to build a Vision Pro app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A wearable prototype ships within three weeks. After that a new TestFlight build arrives every week until App Store or enterprise release."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can you build Vision Pro training simulations for enterprise?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Dicyanin Labs builds guided procedures and repeatable scenarios that score each trainee, with hand-tracked task validation, progress and assessment data, and device deployment and MDM guidance."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can you fix or speed up an existing visionOS app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Audits cover on-device performance profiling, hand tracking and comfort review, architecture and code review, with fixes for hand tracking, shaders, physics and multiplayer that hold 90 fps."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which technologies does Dicyanin Labs use?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "visionOS, SwiftUI, RealityKit, ARKit hand tracking, SharePlay, iOS and macOS. Dicyanin Labs also publishes MIT-licensed open-source Swift packages for visionOS on GitHub."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Who owns the code?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The client. Weekly builds land in a repository the client owns, and the launch includes code the client's team can maintain."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Has Dicyanin Labs shipped apps on the App Store?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Shipped Vision Pro apps include Crayon.AR, Vision3D, CyberZombies, Reality Builder 3D, Spatial Boxing, ShutterLab, Safari House, Drone Arena, Earth Eyes Pro and Spatial Model Viewer."
+     }
+    }
+   ]
   }
+ ]
+}
   </script>
 </head>
 <body>
@@ -282,7 +854,7 @@
       </div>
     </section>
 
-    <section class="sec" id="route" data-chapter="ROUTE" data-z="-154,-228">
+    <section class="sec" id="route" data-chapter="ROUTE" data-z="-154,-226">
       <div class="head rv">
         <p class="kicker"><i></i>05 / Route</p>
         <h2 class="display-md blend">From first call<br>to launch</h2>
@@ -293,6 +865,23 @@
         <li class="step rv"><span class="big" aria-hidden="true">03</span><div class="panel"><h2>Weekly builds</h2><p>A new TestFlight build every week, in a repo you own.</p></div></li>
         <li class="step rv"><span class="big" aria-hidden="true">04</span><div class="panel"><h2>Launch</h2><p>App Store or enterprise release, store assets, and code your team can maintain.</p></div></li>
       </ol>
+    </section>
+
+    <section class="sec" id="faq" data-chapter="ROUTE" data-z="-226,-229">
+      <div class="head rv">
+        <p class="kicker"><i></i>FAQ</p>
+        <h2 class="display-md blend">Vision Pro development questions</h2>
+      </div>
+      <div class="faq">
+        <details class="qa panel rv"><summary><h3>What does Dicyanin Labs do?</h3></summary><p>Dicyanin Labs is an Apple Vision Pro development studio. It designs, builds and launches visionOS apps for companies: training simulations, product demos, spatial product experiences and immersive apps and games.</p></details>
+        <details class="qa panel rv"><summary><h3>How much does a Vision Pro app cost to build?</h3></summary><p>Projects range from under $10k for audits and small prototypes to $150k+ for full enterprise simulation systems. Every project starts with a recon call, a written scope and a fixed price for phase one.</p></details>
+        <details class="qa panel rv"><summary><h3>How long does it take to build a Vision Pro app?</h3></summary><p>A wearable prototype ships within three weeks. After that a new TestFlight build arrives every week until App Store or enterprise release.</p></details>
+        <details class="qa panel rv"><summary><h3>Can you build Vision Pro training simulations for enterprise?</h3></summary><p>Yes. Dicyanin Labs builds guided procedures and repeatable scenarios that score each trainee, with hand-tracked task validation, progress and assessment data, and device deployment and MDM guidance.</p></details>
+        <details class="qa panel rv"><summary><h3>Can you fix or speed up an existing visionOS app?</h3></summary><p>Yes. Audits cover on-device performance profiling, hand tracking and comfort review, architecture and code review, with fixes for hand tracking, shaders, physics and multiplayer that hold 90 fps.</p></details>
+        <details class="qa panel rv"><summary><h3>Which technologies does Dicyanin Labs use?</h3></summary><p>visionOS, SwiftUI, RealityKit, ARKit hand tracking, SharePlay, iOS and macOS. Dicyanin Labs also publishes MIT-licensed open-source Swift packages for visionOS on GitHub.</p></details>
+        <details class="qa panel rv"><summary><h3>Who owns the code?</h3></summary><p>The client. Weekly builds land in a repository the client owns, and the launch includes code the client&#x27;s team can maintain.</p></details>
+        <details class="qa panel rv"><summary><h3>Has Dicyanin Labs shipped apps on the App Store?</h3></summary><p>Yes. Shipped Vision Pro apps include Crayon.AR, Vision3D, CyberZombies, Reality Builder 3D, Spatial Boxing, ShutterLab, Safari House, Drone Arena, Earth Eyes Pro and Spatial Model Viewer.</p></details>
+      </div>
     </section>
 
     <section class="sec contact" id="contact" data-chapter="CONTACT" data-z="-230,-238">

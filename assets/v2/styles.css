@@ -281,3 +281,9 @@ main { position: relative; z-index: 10; }
   .kicker i, .cue::after { animation: none; }
 }
 .betas-head { margin-top: clamp(80px, 14vh, 160px); }
+.faq { display: grid; gap: 12px; max-width: 860px; }
+.faq .qa { padding: 0; }
+.faq summary { cursor: pointer; list-style: none; padding: 20px 24px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary h3 { margin: 0; font-size: clamp(17px, 1.4vw, 21px); color: #fff; }
+.faq .qa p { padding: 0 24px 22px; margin: 0; color: #fff; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }

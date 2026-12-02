@@ -1,0 +1,98 @@
+# Dicyanin Labs
+
+> Apple Vision Pro app development studio. Dicyanin Labs designs, builds and launches visionOS apps for companies: enterprise training simulations, product demos, spatial product experiences and immersive apps and games. Founded 2023 by Hunter Harris. Website: https://dicyaninlabs.com
+
+Dicyanin Labs builds on visionOS with SwiftUI, RealityKit, ARKit hand tracking and SharePlay. The person who scopes a project writes the code. A wearable prototype ships within three weeks, then a TestFlight build every week in a repository the client owns.
+
+## Services
+
+- Custom visionOS development: windows, volumes, full spaces, SharePlay, ARKit and RealityKit, from prototype to App Store.
+- Simulation and training systems: guided procedures and repeatable scenarios that score each trainee; hand-tracked task validation; progress and assessment data; device deployment and MDM guidance.
+- Audits, performance and team support: on-device profiling, hand tracking and comfort review, architecture and code review; hand tracking, shaders, physics and multiplayer that hold 90 fps.
+- Spatial product experiences: 3D product configurators and sales demos at full size, volumetric launch sequences, event and demo hardening.
+
+## Process
+
+1. Recon: one call, a written scope and a fixed price for phase one.
+2. Prototype: wearable within three weeks.
+3. Weekly builds: a TestFlight build every week.
+4. Launch: App Store or enterprise release, store assets, maintainable code.
+
+## Budgets
+
+Under $10k, $10k to $25k, $25k to $75k, $75k to $150k, $150k+.
+
+## Shipped Apple Vision Pro apps (App Store)
+
+- [Crayon.AR](https://apps.apple.com/us/app/crayon-3d-sketching/id6739089826): SharePlay. Draw in 3D with friends in the same room or over FaceTime.
+- [Vision3D](https://apps.apple.com/us/app/vision3d/id6738053111): Productivity. Open 3D models and walk around them at real scale.
+- [CyberZombies](https://apps.apple.com/us/app/cyberzombies/id6770111930): Games. Aim with your hands and hold your living room against waves of zombies.
+- [Reality Builder 3D](https://apps.apple.com/us/app/reality-builder-3d/id6823339974): Design · iPhone + Vision Pro. Room designer, floor plan tool and city builder. Build on iPhone, walk it in the headset.
+- [Spatial Boxing](https://apps.apple.com/us/app/spatial-boxing-pro/id6478447337): Fitness · Hand tracking. Throw real punches at targets that read your hands. Timed rounds, combos and a progress log.
+- [ShutterLab](https://apps.apple.com/us/app/shutterlab-photography-class/id6823874007): Education · Photography. Learn real camera settings by shooting photos inside 3D scenes.
+- [Safari House](https://apps.apple.com/us/app/safari-house/id6818615268): Scene reconstruction. Scans your walls and rebuilds the room as a safari lodge with animals outside.
+- [Drone Arena](https://apps.apple.com/us/app/drone-arena/id6753620194): Games. Fly delivery drones through your real living room.
+- [Earth Eyes Pro](https://apps.apple.com/us/app/earth-eyes-pro/id6473753804): Education. Spin a full-size Earth and fly down to any place on it.
+- [Spatial Model Viewer](https://apps.apple.com/us/app/spatial-model-viewer/id6475698595): Productivity. Review USDZ and 3D files with measurements and section views.
+
+## TestFlight betas
+
+- [Theia Terminal](https://testflight.apple.com/join/mfTXTsG6): visionOS · Beta. A spatial terminal with holographic output and full keyboard support.
+- [Izakaya Paint](https://testflight.apple.com/join/mfmXdXEz): visionOS + iOS · Beta. Spatial painting with glowing brushes and floating ink.
+- [Miso: Spatial Cooking](https://testflight.apple.com/join/qGv7WVd8): visionOS · Beta. Step-by-step recipes with 3D guides floating over your kitchen counter.
+
+## Open-source Swift packages (MIT)
+
+- [DicyaninThumbController](https://github.com/hunterh37/DicyaninThumbController): Advanced thumb controller for visionOS spatial interactions.
+- [DicyaninHandTracking](https://github.com/hunterh37/DicyaninHandTracking): Precise hand tracking utilities for visionOS.
+- [DicyaninMockHandTracking](https://github.com/hunterh37/DicyaninMockHandTracking): Mock hand poses, pinches and a webcam runner for the visionOS simulator.
+- [DicyaninSimulatorInput](https://github.com/hunterh37/DicyaninSimulatorInput): iPhone or Mac webcam as a body and hand controller for the simulator.
+- [DicyaninSharePlay](https://github.com/hunterh37/DicyaninSharePlay): SharePlay integration for collaborative spatial experiences.
+- [DicyaninMultiPeer](https://github.com/hunterh37/DicyaninMultiPeer): Peer-to-peer connectivity and synchronized state for visionOS.
+- [DicyaninEntityDebugger](https://github.com/hunterh37/DicyaninEntityDebugger): Inspect and visualize RealityKit entity hierarchies in real time.
+- [DicyaninARKitSession](https://github.com/hunterh37/DicyaninARKitSession): ARKit session lifecycle, configuration and error handling.
+- [DicyaninComicText3DEffect](https://github.com/hunterh37/DicyaninComicText3DEffect): Comic-book style 3D text effects for RealityKit.
+- [DicyaninLabsMoCapRecording](https://github.com/hunterh37/DicyaninLabsMoCapRecording): Full-body motion capture recording, export and playback.
+- [DicyaninToonShader](https://github.com/hunterh37/dicyanintoonshader): Cel shading and inverted-hull outlines for RealityKit.
+
+## FAQ
+
+### What does Dicyanin Labs do?
+
+Dicyanin Labs is an Apple Vision Pro development studio. It designs, builds and launches visionOS apps for companies: training simulations, product demos, spatial product experiences and immersive apps and games.
+
+### How much does a Vision Pro app cost to build?
+
+Projects range from under $10k for audits and small prototypes to $150k+ for full enterprise simulation systems. Every project starts with a recon call, a written scope and a fixed price for phase one.
+
+### How long does it take to build a Vision Pro app?
+
+A wearable prototype ships within three weeks. After that a new TestFlight build arrives every week until App Store or enterprise release.
+
+### Can you build Vision Pro training simulations for enterprise?
+
+Yes. Dicyanin Labs builds guided procedures and repeatable scenarios that score each trainee, with hand-tracked task validation, progress and assessment data, and device deployment and MDM guidance.
+
+### Can you fix or speed up an existing visionOS app?
+
+Yes. Audits cover on-device performance profiling, hand tracking and comfort review, architecture and code review, with fixes for hand tracking, shaders, physics and multiplayer that hold 90 fps.
+
+### Which technologies does Dicyanin Labs use?
+
+visionOS, SwiftUI, RealityKit, ARKit hand tracking, SharePlay, iOS and macOS. Dicyanin Labs also publishes MIT-licensed open-source Swift packages for visionOS on GitHub.
+
+### Who owns the code?
+
+The client. Weekly builds land in a repository the client owns, and the launch includes code the client's team can maintain.
+
+### Has Dicyanin Labs shipped apps on the App Store?
+
+Yes. Shipped Vision Pro apps include Crayon.AR, Vision3D, CyberZombies, Reality Builder 3D, Spatial Boxing, ShutterLab, Safari House, Drone Arena, Earth Eyes Pro and Spatial Model Viewer.
+
+## Contact
+
+- Book a 30 minute call: https://cal.com/hunter-harris-d2lvny/30min
+- Project form: https://dicyaninlabs.com/#contact
+- LinkedIn: https://www.linkedin.com/in/hunt3r-harris/
+- X: https://x.com/dicyaninlabs
+- GitHub: https://github.com/hunterh37
