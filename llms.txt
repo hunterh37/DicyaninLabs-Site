@@ -81,14 +81,6 @@ Yes. Audits cover on-device performance profiling, hand tracking and comfort rev
 
 visionOS, SwiftUI, RealityKit, ARKit hand tracking, SharePlay, iOS and macOS. Dicyanin Labs also publishes MIT-licensed open-source Swift packages for visionOS on GitHub.
 
-### Who owns the code?
-
-The client. Weekly builds land in a repository the client owns, and the launch includes code the client's team can maintain.
-
-### Has Dicyanin Labs shipped apps on the App Store?
-
-Yes. Shipped Vision Pro apps include Crayon.AR, Vision3D, CyberZombies, Reality Builder 3D, Spatial Boxing, ShutterLab, Safari House, Drone Arena, Earth Eyes Pro and Spatial Model Viewer.
-
 ## Contact
 
 - Book a 30 minute call: https://cal.com/hunter-harris-d2lvny/30min
