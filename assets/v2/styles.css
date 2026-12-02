@@ -150,7 +150,7 @@ main { position: relative; z-index: 10; }
 .hero-in { padding-bottom: clamp(64px, 9vh, 110px); }
 .hero .kicker { margin-bottom: clamp(18px, 3vh, 34px); }
 .hero-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px; margin-top: clamp(22px, 4vh, 44px); }
-.hero-foot p { max-width: 460px; color: var(--ink-2); font-size: clamp(15px, 1.2vw, 18px); }
+.hero-foot p { max-width: 620px; color: #fff; font-size: clamp(19px, 1.7vw, 26px); line-height: 1.45; font-weight: 500; text-shadow: 0 1px 12px rgba(0,0,0,.6); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .cue { position: absolute; right: var(--pad); top: 50%; writing-mode: vertical-rl; font: 500 10px/1 var(--mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-3); display: flex; align-items: center; gap: 12px; }
 .cue::after { content: ""; width: 1px; height: 64px; background: linear-gradient(var(--acid), transparent); animation: cue 2s ease-in-out infinite; transform-origin: 50% 0; }
