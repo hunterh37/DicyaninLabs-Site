@@ -45,3 +45,23 @@
     window.addEventListener("load", go);
   }
 })();
+
+// Lead form: submit via FormSubmit AJAX, inline status.
+(() => {
+  const f = document.getElementById("lead-form");
+  if (!f) return;
+  const st = f.querySelector(".form-status"), btn = f.querySelector("button");
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (f._honey.value) return;
+    btn.disabled = true; st.className = "form-status"; st.textContent = "Sending...";
+    try {
+      const r = await fetch(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
+        method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) });
+      if (!r.ok) throw 0;
+      f.reset(); st.textContent = "Sent. Reply within two business days.";
+    } catch {
+      st.className = "form-status err"; st.textContent = "Send failed. Message on LinkedIn or X below.";
+    } finally { btn.disabled = false; }
+  });
+})();

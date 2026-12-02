@@ -38,7 +38,6 @@
     "url": "https://dicyaninlabs.com/",
     "logo": "https://dicyaninlabs.com/assets/img/brand/dicyanin-labs-logo.png",
     "description": "Studio building Apple Vision Pro simulations, training systems, immersive apps and open-source visionOS tools.",
-    "email": "mailto:hunter@hunt3r.org",
     "foundingDate": "2023",
         "sameAs": [
       "https://github.com/hunterh37",
@@ -305,19 +304,65 @@
       <section class="block contact" id="contact" data-chapter="CONTACT">
         <p class="kicker"><span class="dot"></span>Taking new projects</p>
         <h2 class="display-md">Have a Vision Pro project in mind?</h2>
-        <div class="contact-grid">
-          <p>Describe what people should do in the headset. We reply within two business days with questions, a first phase and a start date.</p>
-          <div class="actions">
-            <a class="btn btn-primary btn-lg" href="mailto:hunter@hunt3r.org?subject=Vision%20Pro%20project%20inquiry">hunter@hunt3r.org</a>
-            <a class="btn btn-ghost" href="https://github.com/hunterh37" target="_blank" rel="noopener">GitHub</a>
-            <a class="btn btn-ghost" href="https://x.com/hunter_spatial" target="_blank" rel="noopener">X</a>
+        <div class="lead-grid">
+          <form class="lead-form" id="lead-form" action="https://formsubmit.co/hunterh.online@gmail.com" method="POST">
+            <input type="hidden" name="_subject" value="New Vision Pro project lead">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+            <div class="row2">
+              <label>Name<input name="name" required autocomplete="name"></label>
+              <label>Company<input name="company" required autocomplete="organization"></label>
+            </div>
+            <label>Email<input type="email" name="email" required autocomplete="email"></label>
+            <label>What should people do in the headset?<textarea name="project" rows="4" required placeholder="Train technicians on a repair procedure, show buyers our product at full size..."></textarea></label>
+            <div class="row2">
+              <label>Budget<select name="budget" required><option value="">Select</option><option>Under $10k</option><option>$10k to $25k</option><option>$25k to $75k</option><option>$75k to $150k</option><option>$150k+</option></select></label>
+              <label>Timeline<select name="timeline" required><option value="">Select</option><option>ASAP</option><option>1 to 3 months</option><option>3 to 6 months</option><option>Exploring</option></select></label>
+            </div>
+            <button class="btn3d btn3d-mint" type="submit">Send project details</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <aside class="call-card">
+            <span class="call-badge"><span class="dot"></span>20 min · Free</span>
+            <h3>Prefer to talk it through?</h3>
+            <p>Book a call. You leave with a rough scope, a price range and a start date.</p>
+            <a class="btn3d btn3d-light" href="https://cal.com/dicyaninlabs/20min" target="_blank" rel="noopener">Book a 20 min call</a>
+            <small>Reply to form leads within two business days.</small>
+          </aside>
+        </div>
+
+        <div class="social">
+          <div class="social-head">
+            <img class="avatar" src="assets/img/brand/hunter.jpg" alt="Hunter Harris wearing Apple Vision Pro" width="120" height="120">
+            <div>
+              <h3>Hunter Harris</h3>
+              <p>Founder, Dicyanin Labs. Building on Vision Pro since day one. DMs open.</p>
+            </div>
+          </div>
+          <div class="social-cards">
+            <a class="sc sc-li" href="https://www.linkedin.com/in/hunt3r-harris/" target="_blank" rel="noopener">
+              <div class="sc-banner"></div>
+              <img class="sc-pic" src="assets/img/brand/hunter.jpg" alt="" width="72" height="72">
+              <div class="sc-body">
+                <strong>Hunter Harris <span class="li-badge">in</span></strong>
+                <span>Apple Vision Pro developer · Founder at Dicyanin Labs</span>
+                <small>500+ connections</small>
+              </div>
+              <div class="sc-actions"><span class="pill pill-li">Message</span><span class="pill pill-li-o">+ Connect</span></div>
+            </a>
+            <a class="sc sc-x" href="https://x.com/hunter_spatial" target="_blank" rel="noopener">
+              <div class="sc-banner"></div>
+              <img class="sc-pic" src="assets/img/brand/hunter.jpg" alt="" width="72" height="72">
+              <div class="sc-body">
+                <strong>Hunter <svg class="xv" viewBox="0 0 22 22" aria-hidden="true"><path fill="#1d9bf0" d="M20.4 11c0-1.3-.8-2.5-2-3 .4-1.2.1-2.6-.8-3.5s-2.3-1.2-3.5-.8c-.5-1.2-1.7-2-3-2s-2.5.8-3 2c-1.2-.4-2.6-.1-3.5.8s-1.2 2.3-.8 3.5c-1.2.5-2 1.7-2 3s.8 2.5 2 3c-.4 1.2-.1 2.6.8 3.5s2.3 1.2 3.5.8c.5 1.2 1.7 2 3 2s2.5-.8 3-2c1.2.4 2.6.1 3.5-.8s1.2-2.3.8-3.5c1.2-.5 2-1.7 2-3z"/><path fill="#fff" d="M9.6 14.6 6.4 11.4l1.3-1.3 1.9 1.9 4.6-4.6 1.3 1.3z"/></svg></strong>
+                <span>@hunter_spatial</span>
+                <small>Shipping Vision Pro apps in public.</small>
+              </div>
+              <div class="sc-actions"><span class="pill pill-x-o">✉</span><span class="pill pill-x">Follow</span></div>
+            </a>
           </div>
         </div>
-        <dl class="facts">
-          <div><dt>Engagements</dt><dd>Prototypes, full builds, retainers</dd></div>
-          <div><dt>Platforms</dt><dd>Apple Vision Pro, iOS, macOS</dd></div>
-          <div><dt>Response</dt><dd>Two business days</dd></div>
-        </dl>
       </section>
 
       <footer class="site-footer">
@@ -329,7 +374,7 @@
           <a href="#work">Work</a>
           <a href="#open-source">Open source</a>
           <a href="#services">Services</a>
-          <a href="mailto:hunter@hunt3r.org">Email</a>
+          <a href="#contact">Contact</a>
           <a href="https://github.com/hunterh37" target="_blank" rel="noopener">GitHub</a>
         </nav>
         <p>© 2026 Dicyanin Labs</p>

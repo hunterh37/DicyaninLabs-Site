@@ -1,0 +1,33 @@
+LEADS AND INBOX OPTIONS (all $0/month)
+
+RECOMMENDED
+1. hello@dicyaninlabs.com forwarded to Gmail
+   - Namecheap Email Forwarding (free with the domain), or Cloudflare Email Routing (free).
+   - Site shows hello@dicyaninlabs.com. Gmail address stays hidden.
+   - Reply as hello@: Gmail > Settings > Accounts > "Send mail as" (via Gmail SMTP + app password).
+   - Catch-all lets you hand out leads@, clients@, etc. with zero setup each.
+
+2. Contact form on the site (no email address shown at all)
+   - Web3Forms (free, 250 submissions/mo) or Formspree (free, 50/mo).
+   - Static HTML form, works on GitHub Pages. Submissions land in your inbox.
+   - Fields: name, company, what should people do in the headset, budget range, timeline.
+     Budget + timeline fields filter tire-kickers before the first call.
+
+3. Free booking link next to the form
+   - Cal.com free tier: "Book a 20 min call". Calendar invite goes to Gmail.
+   - Turns "email us" into a scheduled call, which converts better for consulting.
+
+OPTIONAL
+4. Leads into Cadence
+   - Form posts to the existing Render bug server (new /lead endpoint), shows in Cadence
+     Mac and iPhone with a push. No email involved. Requires small server + app change.
+
+5. LinkedIn / X DM link as a secondary contact for people who avoid forms.
+
+SETUP NOTES
+- Namecheap forwarding needs the domain on Namecheap BasicDNS (now on stablehost NS).
+  If switching NS, re-add the GitHub Pages A record (185.199.108.153) there.
+- Cloudflare route: move NS to Cloudflare, add A @ 185.199.108.153 + enable Email Routing.
+
+SUGGESTED SETUP
+1 + 2 + 3: hello@ forward, form with budget/timeline, Cal.com button. Total cost $0.
