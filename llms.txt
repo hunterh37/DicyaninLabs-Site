@@ -2,7 +2,7 @@
 
 > Apple Vision Pro app development studio. Dicyanin Labs designs, builds and launches visionOS apps for companies: enterprise training simulations, product demos, spatial product experiences and immersive apps and games. Founded 2023 by Hunter Harris. Website: https://dicyaninlabs.com
 
-Dicyanin Labs builds on visionOS with SwiftUI, RealityKit, ARKit hand tracking and SharePlay. The person who scopes a project writes the code. A wearable prototype ships within three weeks, then a TestFlight build every week in a repository the client owns.
+Dicyanin Labs builds on visionOS with SwiftUI, RealityKit, ARKit hand tracking and SharePlay. A wearable prototype ships within three weeks, then a TestFlight build every week in a repository the client owns.
 
 ## Services
 
