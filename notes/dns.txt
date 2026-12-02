@@ -1,2 +1,10 @@
 Delete:  A  @  76.76.21.21
 Add:     A  @  185.199.108.153
+
+2026-12-01: site live on http://dicyaninlabs.com; HTTPS cert not issued (Pages https_certificate null).
+Add in Namecheap:
+  A      @    185.199.109.153
+  A      @    185.199.110.153
+  A      @    185.199.111.153
+  CNAME  www  hunterh37.github.io.
+Then GitHub repo Settings > Pages: wait for cert, tick "Enforce HTTPS".
