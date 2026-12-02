@@ -291,14 +291,14 @@ function init() {
 
   // ---------- gallery windows ----------
   const APPS = [
+    { name: "ShutterLab", tag: "Education / Photography", img: "assets/img/apps/shutterlab.jpg" },
+    { name: "Reality Builder 3D", tag: "Design / iPhone + Vision Pro", img: "assets/img/apps/reality-builder-3d.jpg" },
+    { name: "Heavy Operator", tag: "Simulation", img: "assets/img/apps/heavy-operator.jpg" },
+    { name: "Boston T Operator", tag: "Simulation", img: "assets/img/apps/boston-t-operator.jpg" },
     { name: "Spatial Boxing", tag: "Fitness / Hand tracking", img: "assets/img/apps/spatial-boxing.png" },
-    { name: "Crayon.AR", tag: "SharePlay", img: "assets/img/apps/crayon-ar.png" },
+    { name: "Safari House", tag: "Scene reconstruction", img: "assets/img/apps/safari-house.jpg" },
     { name: "CyberZombies", tag: "Games", img: "assets/img/apps/cyberzombies.jpg" },
     { name: "Earth Eyes Pro", tag: "Education", img: "assets/img/apps/earth-eyes.png" },
-    { name: "Vision3D", tag: "Productivity", img: "assets/img/apps/vision3d.png" },
-    { name: "Spatial Model Viewer", tag: "Productivity", img: "assets/img/apps/model-viewer.png" },
-    { name: "Theia Terminal", tag: "visionOS / Beta", img: "assets/img/testflight/theia-terminal-1.webp", shot: true },
-    { name: "Izakaya Paint", tag: "visionOS + iOS / Beta", img: "assets/img/testflight/izakaya-paint-1.webp", shot: true },
   ];
   const winFrag = `
     uniform sampler2D map; uniform float uRev, uTime, uSeed;
