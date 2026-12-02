@@ -38,7 +38,7 @@ Under $10k, $10k to $25k, $25k to $75k, $75k to $150k, $150k+.
 ## TestFlight betas
 
 - [Theia Terminal](https://testflight.apple.com/join/mfTXTsG6): visionOS · Beta. A spatial terminal with holographic output and full keyboard support.
-- [Izakaya Paint](https://testflight.apple.com/join/mfmXdXEz): visionOS + iOS · Beta. Spatial painting with glowing brushes and floating ink.
+- [Izakaya Paint](https://testflight.apple.com/join/mfmXdXEz): Multiplayer · visionOS + iOS · Beta. A neon izakaya where friends meet up and paint together in 3D, live across Vision Pro and iPhone.
 - [Miso: Spatial Cooking](https://testflight.apple.com/join/qGv7WVd8): visionOS · Beta. Step-by-step recipes with 3D guides floating over your kitchen counter.
 
 ## Open-source Swift packages (MIT)
