@@ -34,6 +34,7 @@ function init() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 1500);
+  if (qs.has("debug")) window.__cam = camera;
   const glow = new THREE.Group(); // everything the floor reflects
   scene.add(glow);
 
@@ -1113,6 +1114,7 @@ function init() {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), ndc = new THREE.Vector3();
   const colA = hdr(0, 0.6, 0.33), colB = hdr(0.45, 1.9, 1.25);
 
+  const gaze = new THREE.Vector3(0, 0, -1); let gazeInit = false;
   function frame(now) {
     requestAnimationFrame(frame);
     if (hidden) return;
@@ -1131,15 +1133,22 @@ function init() {
     tan.lerp(SUN, end * 0.85).normalize();
     look.copy(pos).addScaledVector(tan, 6);
     right.crossVectors(tan, up).normalize();
-    const wVol = ss(-61, -68, camZ) * (1 - ss(-84, -93, camZ));
+    let wVol = 0.7 * ss(-61, -68, camZ) * (1 - ss(-70, -80, camZ));
     if (wVol > 0) {
       v1.set(VOL.x, TOP + 0.55, VOL.z);
+      v2.subVectors(v1, pos); v2.y = 0;
+      const fwd = v2.length() > 1e-3 ? v2.normalize().dot(tmpV.set(tan.x, 0, tan.z).normalize()) : 0;
+      wVol *= ss(-0.1, 0.6, fwd); // never turn to look at the table once it is beside or behind the camera
       if (!mobile) v1.addScaledVector(v2.subVectors(v1, pos).cross(up).normalize(), -1.9);
       look.lerp(v1, wVol);
     }
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     if (!mobile) look.addScaledVector(right, -2.9 * ss(-3.4, 0.2, camZ));
     look.addScaledVector(right, mouse.sx * 1.6); look.y -= mouse.sy * 1.0;
+    // low-pass the gaze so path bends and look-target hand-offs never snap the view
+    v2.subVectors(look, pos).normalize();
+    if (instant || !gazeInit) { gaze.copy(v2); gazeInit = true; } else { gaze.lerp(v2, 1 - Math.exp(-dt * 3)).normalize(); }
+    look.copy(pos).addScaledVector(gaze, 6);
     camera.position.copy(pos);
     camera.position.y += Math.sin(time * 0.9) * 0.025; camera.position.x += Math.sin(time * 0.6) * 0.02;
     camera.up.set(0, 1, 0); camera.lookAt(look);
