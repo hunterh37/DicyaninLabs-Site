@@ -1,5 +1,7 @@
 // Dicyanin Labs v2 scene. One scroll-driven walk: headset, windows gallery, volume, hands, portal, immersive space.
 import * as THREE from "three";
+import { GLTFLoader } from "../vendor/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "../vendor/jsm/RoomEnvironment.js";
 
 const qs = new URLSearchParams(location.search);
 const SHOT = qs.has("shot");
@@ -389,6 +391,7 @@ function init() {
 
   // ---------- volume: exploded assembly ----------
   const VOL = new THREE.Vector3(0, 0, -78);
+  const TS = 2.6, TOP = 0.742 * TS, PS = 0.5, KP = 4.5; // table scale, table top, part scale, prop scale
   const parts = [];
   const PART_NAMES = ["BASE FLANGE", "BEARING RING", "ROTOR DISK", "MAIN SHAFT", "COMPRESSOR", "CASING", "LOCK RING", "NOSE CONE"];
   {
@@ -416,7 +419,7 @@ function init() {
     add(new THREE.ConeGeometry(0.36, 0.62, 28, 3), 2.6, 6.65, 1.1);
 
     const plinth = new THREE.Mesh(withBary(new THREE.CylinderGeometry(1.75, 1.95, 0.5, 6, 1)), holoMat());
-    plinth.position.set(VOL.x, 0.25, VOL.z); glow.add(plinth);
+    plinth.visible = false;
 
     const hx = 1.7, y0 = 0.62, y1 = 7.25, L = 0.42, v = [];
     for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) {
@@ -425,7 +428,7 @@ function init() {
     }
     const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
     const bounds = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: hdr(0.9, 1.5, 1.2) }));
-    bounds.position.set(VOL.x, 0, VOL.z); glow.add(bounds);
+    bounds.position.set(VOL.x, TOP - 0.62 * 0.45, VOL.z); bounds.scale.set(1, 0.45, 2.55); glow.add(bounds);
   }
 
   // ---------- hands ----------
@@ -459,16 +462,107 @@ function init() {
       out[2 + s].set(lerp(open[s][0], px, pinch), lerp(open[s][1], py, pinch), lerp(open[s][2], pz, pinch));
     }
   }
-  const jointMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: hdr(1.0, 2.6, 1.8) }), NJ * 2);
-  const boneMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), new THREE.MeshBasicMaterial({ color: hdr(0.02, 0.9, 0.5) }), NB * 2);
-  jointMesh.frustumCulled = boneMesh.frustumCulled = false;
-  glow.add(jointMesh, boneMesh);
+  // solid hand rig: joint spheres, finger capsules, palm ellipsoids, dissolving forearm
+  const SKIN_VERT = `
+    varying vec3 vW; varying vec3 vN;
+    void main(){
+      mat4 m = modelMatrix * instanceMatrix;
+      vec4 w = m * vec4(position, 1.);
+      vW = w.xyz; vN = normalize(mat3(m) * normal);
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`;
+  const SKIN_FRAG = `
+    uniform vec3 uCam, uKey, uWrist, uArm; uniform float uA, uTime, uGlow;
+    varying vec3 vW; varying vec3 vN;
+    ${NOISE}
+    void main(){
+      vec3 n = normalize(vN); vec3 V = normalize(uCam - vW);
+      if(dot(n,V) < 0.) n = -n;
+      float arm = dot(vW - uWrist, uArm);
+      float fade = smoothstep(.9, .2, arm);
+      float h = hash21(floor(vW.xy*42.) + floor(vW.z*42.)*7.1);
+      if(arm > 0. && h > fade) discard;
+      vec3 L = uKey - vW; float d2 = dot(L,L); L *= inversesqrt(d2);
+      float ndl = dot(n, L);
+      vec3 skin = vec3(.66,.45,.36);
+      float wrap = max((ndl + .5) / 1.5, 0.);
+      vec3 col = skin * wrap * (.32 + 1.6 / (1. + d2 * .15));
+      col += vec3(.75,.18,.1) * pow(1. - abs(ndl), 4.) * .22;
+      vec3 Hh = normalize(L + V); col += pow(max(dot(n, Hh), 0.), 36.) * .18;
+      col += skin * .05;
+      float fr = pow(1. - max(dot(n, V), 0.), 3.);
+      col += fr * vec3(.15, 1.3, .75) * (.45 + uGlow);
+      float edge = arm > 0. ? smoothstep(.1, 0., abs(h - fade)) * step(.03, fade) : 0.;
+      col += edge * vec3(.3, 2.6, 1.5);
+      gl_FragColor = vec4(col * uA, 1.);
+    }`;
+  const SPH_GEO = new THREE.SphereGeometry(1, 18, 12), CYL_GEO = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true);
+  const JR = [0.17, 0.11, 0.092, 0.08, 0.068];
+  for (let f = 0; f < 4; f++) { const k = f === 3 ? 0.84 : f === 2 ? 0.96 : 1; JR.push(0.088 * k, 0.078 * k, 0.07 * k, 0.062 * k); }
+  const FBONES = [[0, 1], [1, 2], [2, 3], [3, 4]];
+  for (let f = 0; f < 4; f++) { const b = 5 + f * 4; FBONES.push([b, b + 1], [b + 1, b + 2], [b + 2, b + 3]); }
+  const PALM = [
+    { p: [0, 0.52, 0.0], s: [0.4, 0.5, 0.12] },
+    { p: [0, 0.04, 0], s: [0.27, 0.17, 0.14] },
+    { p: [0.22, 0.3, 0.05], s: [0.15, 0.24, 0.13] },
+    { p: [-0.21, 0.5, 0.0], s: [0.13, 0.4, 0.11] },
+  ];
+  const _lj = Array.from({ length: 21 }, () => new THREE.Vector3());
+  const _hm = new THREE.Matrix4(), _hq = new THREE.Quaternion(), _hs = new THREE.Vector3(), _hv = new THREE.Vector3(), _hv2 = new THREE.Vector3(), _hu = new THREE.Vector3(0, 1, 0);
+  function makeHand(key) {
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide, vertexShader: SKIN_VERT, fragmentShader: SKIN_FRAG,
+      uniforms: { uCam: U.uCam, uTime: U.uTime, uKey: { value: key }, uWrist: { value: new THREE.Vector3() }, uArm: { value: new THREE.Vector3() }, uA: { value: 1 }, uGlow: { value: 0 } },
+    });
+    const sph = new THREE.InstancedMesh(SPH_GEO, mat, 21 + PALM.length), cyl = new THREE.InstancedMesh(CYL_GEO, mat, FBONES.length + 1);
+    sph.frustumCulled = cyl.frustumCulled = false; glow.add(sph, cyl);
+    return { sph, cyl, mat, J: Array.from({ length: 21 }, () => new THREE.Vector3()), M: new THREE.Matrix4(), s: 1, set vis(v) { sph.visible = cyl.visible = v; } };
+  }
+  // M: world matrix of the hand (scale s, may mirror). Fills h.J with world joints and writes instances.
+  function poseHand(h, curl, pinch) {
+    handJoints(_lj, curl, pinch);
+    const M = h.M, s = h.s;
+    for (let j = 0; j < 21; j++) {
+      h.J[j].copy(_lj[j]).applyMatrix4(M);
+      _hm.compose(h.J[j], _hq.identity(), _hs.setScalar(JR[j] * s)); h.sph.setMatrixAt(j, _hm);
+    }
+    PALM.forEach((pp, i) => {
+      _hm.makeScale(pp.s[0], pp.s[1], pp.s[2]); _hm.setPosition(pp.p[0], pp.p[1], pp.p[2]);
+      _hm.premultiply(M); h.sph.setMatrixAt(21 + i, _hm);
+    });
+    FBONES.forEach(([a, b], i) => {
+      const A = h.J[a], B = h.J[b]; _hv.subVectors(B, A); const len = _hv.length();
+      _hq.setFromUnitVectors(_hu, _hv.divideScalar(Math.max(len, 1e-5)));
+      const r = (JR[a] + JR[b]) * 0.5 * s * 0.97;
+      _hm.compose(_hv2.addVectors(A, B).multiplyScalar(0.5), _hq, _hs.set(r, len, r)); h.cyl.setMatrixAt(i, _hm);
+    });
+    const A = h.J[0]; _hv.set(0, -2.6, 0).applyMatrix4(M); const B = _hv;
+    _hv2.subVectors(B, A); const len = _hv2.length(); _hv2.divideScalar(Math.max(len, 1e-5));
+    h.mat.uniforms.uWrist.value.copy(A); h.mat.uniforms.uArm.value.copy(_hv2).divideScalar(len);
+    _hq.setFromUnitVectors(_hu, _hv2);
+    _hm.compose(_hv.addVectors(A, B).multiplyScalar(0.5), _hq, _hs.set(0.24 * s, len, 0.24 * s)); h.cyl.setMatrixAt(FBONES.length, _hm);
+    h.sph.instanceMatrix.needsUpdate = true; h.cyl.instanceMatrix.needsUpdate = true;
+  }
   const handDefs = [
     { pos: new THREE.Vector3(2.5, 1.0, HANDS_Z), rot: new THREE.Euler(0.08, -0.75, -0.12), mx: 1, phase: 0 },
     { pos: new THREE.Vector3(-2.5, 1.0, HANDS_Z - 1.5), rot: new THREE.Euler(0.08, 0.75, 0.12), mx: -1, phase: 2.1 },
   ];
   const handJ = [0, 1].map(() => Array.from({ length: NJ }, () => new THREE.Vector3()));
-  const handM = [new THREE.Matrix4(), new THREE.Matrix4()];
+  const handKey = new THREE.Vector3(0, 4.2, HANDS_Z + 3);
+  const rigs = [makeHand(handKey), makeHand(handKey)];
+  // fingertip light trails
+  const TRAIL_N = 40;
+  const trails = rigs.map(() => {
+    const g = new THREE.BufferGeometry(), arr = new Float32Array(TRAIL_N * 3), al = new Float32Array(TRAIL_N);
+    for (let i = 0; i < TRAIL_N; i++) al[i] = 1 - i / (TRAIL_N - 1);
+    g.setAttribute("position", new THREE.BufferAttribute(arr, 3)); g.setAttribute("a", new THREE.BufferAttribute(al, 1));
+    const m = new THREE.Line(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
+      vertexShader: `attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `uniform float uA; varying float vA; void main(){ gl_FragColor = vec4(vec3(.35,2.4,1.4)*vA*vA, vA*uA); }`,
+    }));
+    m.frustumCulled = false; glow.add(m); return { m, arr, init: false };
+  });
   const pinchPts = [new THREE.Vector3(), new THREE.Vector3()], pinchAmt = [0, 0];
   const cube = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.9, 0.9)), new THREE.LineBasicMaterial({ color: hdr(1.2, 2.4, 1.8) }));
   const cubeHome = new THREE.Vector3(0, 3.9, HANDS_Z - 0.6); cube.position.copy(cubeHome); glow.add(cube);
@@ -480,6 +574,162 @@ function init() {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: hdr(0.6, 2.6, 1.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     glow.add(m); return m;
   });
+
+  // ---------- volume: table, RealityHD props, hand assembly sim ----------
+  const tableGrp = new THREE.Group(); tableGrp.position.set(VOL.x, 0, VOL.z); tableGrp.scale.y = 0.0001; glow.add(tableGrp);
+  const keyLight = new THREE.PointLight(0xe4fff2, 18, 0, 2); keyLight.position.set(1.6, TOP + 3.2, VOL.z + 0.8);
+  const rimLight = new THREE.PointLight(0x2bff9c, 10, 0, 2); rimLight.position.set(-2.4, TOP + 1.2, VOL.z - 1.5);
+  const fillLight = new THREE.AmbientLight(0x9fffd8, 0.12);
+  glow.add(keyLight, rimLight, fillLight);
+  {
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.28;
+    pm.dispose();
+  }
+  const PROPS = [
+    { id: "conference-table", s: TS, p: [0, 0, 0], ry: Math.PI / 2 },
+    { id: "coffee-mug", s: KP, p: [0.95, TOP, -3.5], ry: 2.2 },
+    { id: "scalpel", s: KP, p: [-0.85, TOP, -3.55], ry: 1.95 },
+    { id: "hemostat", s: KP, p: [-0.1, TOP, -3.6], ry: 1.2 },
+    { id: "tissue-forceps", s: KP, p: [-0.7, TOP, 3.55], ry: 1.35 },
+  ];
+  const propsReady = new Promise((res) => setTimeout(res, 600));
+  propsReady.then(() => {
+    const loader = new GLTFLoader();
+    PROPS.forEach((pr) => loader.load(`assets/models/${pr.id}.glb`, (gl) => {
+      const o = gl.scene; o.scale.setScalar(pr.s); o.position.set(...pr.p); o.rotation.y = pr.ry;
+      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; if (c.material) c.material.envMapIntensity = 1; } });
+      tableGrp.add(o);
+    }, undefined, () => {}));
+  });
+
+  // turbine parts: scattered on the table, picked up and stacked by the hand
+  const PHALF = [0.09, 0.09, 0.07, 0.75, 0.36, 0.25, 0.06, 0.31];
+  const PGRIP = [[0, 0.09], [-0.96, 0.09], [-0.95, 0.06], [0, 0.75], [-0.3, 0.36], [-0.92, 0.25], [-0.62, 0.06], [0, 0.31]];
+  const PSCAT = [[0, 0], [-0.75, 1.55], [0.78, 1.75], [-0.6, -1.4], [0.8, -1.45], [-0.75, -2.55], [0.62, -2.65], [0.15, 2.75]];
+  const partStack = (i, out) => out.set(VOL.x, TOP + (parts[i].yc - 0.91) * PS, VOL.z);
+  const partScat = (i, out) => i === 3 ? out.set(PSCAT[i][0], TOP + 0.1 * PS, VOL.z + PSCAT[i][1]) : out.set(PSCAT[i][0], TOP + PHALF[i] * PS, VOL.z + PSCAT[i][1]);
+  const gripOff = (i, upright, out) => i === 3 ? out.set(0, lerp(0.1, 0.75, upright) * PS, 0) : out.set(PGRIP[i][0] * PS, PGRIP[i][1] * PS, 0);
+  const volKey = keyLight.position;
+  const vh = makeHand(volKey); vh.s = 0.45;
+  const VH_REST = new THREE.Vector3(-1.25, TOP + 1.15, VOL.z + 0.6);
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _P = new THREE.Vector3(), _SH = new THREE.Vector3();
+  const _f = new THREE.Vector3(), _n = new THREE.Vector3(), _x = new THREE.Vector3(), _lp = new THREE.Vector3();
+  const _g = new THREE.Vector3();
+  function gripAt(i, stacked, out) { (stacked ? partStack : partScat)(i, out); return out.add(gripOff(i, stacked ? 1 : 0, _g)); }
+  // deterministic in scroll: returns hand target, pinch, curl; places parts
+  let lastPlaced = -1;
+  function assembly(ex) {
+    const n = parts.length - 1, seg = Math.min(n - 1e-4, Math.max(0, ex * n)), k = Math.floor(seg), f = ex <= 0 ? 0 : seg - k, i = k + 1;
+    for (let j = 1; j < parts.length; j++) {
+      if (j === i) continue;
+      const placed = j < i || (ex >= 1);
+      (placed ? partStack : partScat)(j, parts[j].g.position);
+      parts[j].g.rotation.z = j === 3 && !placed ? Math.PI / 2 : 0;
+    }
+    partStack(0, parts[0].g.position);
+    let pinch = 0, curl = 0.28;
+    if (ex <= 0) { _P.copy(VH_REST); partScat(i, parts[i].g.position); parts[i].g.rotation.z = i === 3 ? Math.PI / 2 : 0; return { pinch, curl, i, f: 0 }; }
+    if (i > 1) gripAt(i - 1, true, _a).y += 0.55; else _a.copy(VH_REST);
+    gripAt(i, false, _b); gripAt(i, true, _c);
+    const mv = ss(0, 0.2, f), dn = ss(0.16, 0.28, f), carry = ss(0.4, 0.8, f), up = ss(0.9, 1, f);
+    if (f < 0.38) { _P.copy(_a).lerp(_lp.copy(_b).setY(_b.y + 0.5), mv); _P.y -= 0.5 * dn; }
+    else if (f < 0.86) { _P.copy(_b).lerp(_c, carry); _P.y += Math.sin(carry * Math.PI) * (0.75 + PHALF[i] * PS); }
+    else { _P.copy(_c); _P.y += 0.55 * up; }
+    pinch = ss(0.28, 0.38, f) - ss(0.84, 0.92, f);
+    curl = 0.28 + 0.2 * pinch;
+    const held = f >= 0.38 && f < 0.86, upright = i === 3 ? (held ? carry : f >= 0.86 ? 1 : 0) : 1;
+    if (held) { parts[i].g.position.copy(_P).sub(gripOff(i, upright, _lp)); parts[i].g.rotation.z = i === 3 ? (1 - upright) * Math.PI / 2 : 0; }
+    else if (f >= 0.86) { partStack(i, parts[i].g.position); parts[i].g.rotation.z = 0; }
+    else { partScat(i, parts[i].g.position); parts[i].g.rotation.z = i === 3 ? Math.PI / 2 : 0; }
+    return { pinch, curl, i, f };
+  }
+  function aimHand(h, P, pinch, curl) {
+    _SH.set(-3.4, TOP + 2.6, VOL.z + (P.z - VOL.z) * 0.35);
+    _f.subVectors(P, _SH).normalize(); _f.y -= 0.55; _f.normalize();
+    _n.set(0, -1, 0).addScaledVector(_f, _f.y); _n.normalize();
+    _x.crossVectors(_f, _n).normalize();
+    h.M.makeBasis(_x, _f, _n).scale(_hs.setScalar(h.s));
+    handJoints(_lj, curl, pinch);
+    _lp.addVectors(_lj[4], _lj[8]).multiplyScalar(0.5).applyMatrix4(h.M);
+    h.M.setPosition(P.x - _lp.x, P.y - _lp.y, P.z - _lp.z);
+    poseHand(h, curl, pinch);
+  }
+
+  // hex nuts with simple rigid-sphere physics on the table
+  const NUTS = 12, NUT_R = 0.05;
+  const nutMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.55, 6), new THREE.MeshStandardMaterial({ color: 0xb9c2c0, metalness: 0.95, roughness: 0.32 }), NUTS);
+  nutMesh.frustumCulled = false; glow.add(nutMesh);
+  const nuts = Array.from({ length: NUTS }, (_, k) => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), ry: 0, rx: 0, w: 0, k }));
+  function resetNuts() {
+    nuts.forEach((nt) => {
+      const a = (nt.k / NUTS) * Math.PI * 2 + 0.3, r = 0.82 + (nt.k % 3) * 0.07;
+      nt.p.set(VOL.x + Math.cos(a) * r * 0.9, TOP + NUT_R * 0.55, VOL.z + Math.sin(a) * r); nt.v.set(0, 0, 0); nt.ry = a * 3; nt.rx = 0; nt.w = 0;
+    });
+  }
+  resetNuts();
+  const tipIdx = [4, 8, 12, 16, 20], prevTips = tipIdx.map(() => new THREE.Vector3()), tipVel = new THREE.Vector3();
+  function stepNuts(dt, run, kick) {
+    const g = 14, sub = 2, h = dt / sub;
+    for (let s = 0; s < sub; s++) for (const nt of nuts) {
+      nt.v.y -= g * h; nt.p.addScaledVector(nt.v, h);
+      const onTable = Math.abs(nt.p.x - VOL.x) < 1.56 && Math.abs(nt.p.z - VOL.z) < 4.16;
+      const floorY = (onTable ? TOP : 0) + NUT_R * 0.55;
+      if (nt.p.y < floorY && (onTable ? nt.p.y > TOP - 0.15 : true)) {
+        nt.p.y = floorY; if (nt.v.y < 0) nt.v.y *= -0.32;
+        nt.v.x *= 0.9; nt.v.z *= 0.9; nt.rx *= 0.8; nt.w *= 0.92;
+        if (run > 0 && Math.hypot(nt.p.x - VOL.x, nt.p.z - VOL.z) < 1.1) { nt.v.x += (Math.random() - 0.5) * run * 0.5; nt.v.z += (Math.random() - 0.5) * run * 0.5; if (Math.random() < run * 0.02) nt.v.y += 0.6; }
+      } else { nt.rx += nt.w * h; }
+      // keep out of the turbine stack footprint
+      const dx = nt.p.x - VOL.x, dz = nt.p.z - VOL.z, dr = Math.hypot(dx, dz), minR = 0.66;
+      if (dr < minR && nt.p.y < TOP + 0.2) { nt.p.x = VOL.x + (dx / (dr || 1)) * minR; nt.p.z = VOL.z + (dz / (dr || 1)) * minR; nt.v.x += (dx / (dr || 1)) * 0.3; nt.v.z += (dz / (dr || 1)) * 0.3; }
+    }
+    if (kick) nuts.forEach((nt) => {
+      const d = Math.hypot(nt.p.x - kick.x, nt.p.z - kick.z);
+      if (d < 1.3) { const k = 1 - d / 1.3; nt.v.y += 1.6 * k; nt.v.x += ((nt.p.x - kick.x) / (d || 1)) * 1.1 * k; nt.v.z += ((nt.p.z - kick.z) / (d || 1)) * 1.1 * k; nt.w = 14 * k; }
+    });
+    // fingertips push nuts
+    tipIdx.forEach((ti, q) => {
+      const T = vh.J[ti];
+      tipVel.subVectors(T, prevTips[q]).divideScalar(Math.max(dt, 1e-3)); prevTips[q].copy(T);
+      for (const nt of nuts) {
+        _a.subVectors(nt.p, T); const d = _a.length(), m = NUT_R + 0.04;
+        if (d < m && d > 1e-5) { nt.p.addScaledVector(_a, (m - d) / d); nt.v.addScaledVector(_a.normalize(), 1.2).addScaledVector(tipVel, 0.5); nt.w = 9; }
+      }
+    });
+    for (let a = 0; a < NUTS; a++) for (let b = a + 1; b < NUTS; b++) {
+      _a.subVectors(nuts[a].p, nuts[b].p); const d = _a.length(), m = NUT_R * 2;
+      if (d < m && d > 1e-5) { _a.multiplyScalar((m - d) / d * 0.5); nuts[a].p.add(_a); nuts[b].p.sub(_a); }
+    }
+    nuts.forEach((nt, k) => {
+      nt.ry += nt.w * dt * 0.4;
+      _hm.compose(nt.p, _hq.setFromEuler(new THREE.Euler(nt.rx, nt.ry, 0)), _hs.set(NUT_R, NUT_R, NUT_R));
+      nutMesh.setMatrixAt(k, _hm);
+    });
+    nutMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // steam over the mug
+  const STEAM = 60;
+  const steam = (() => {
+    const g = new THREE.BufferGeometry(), arr = new Float32Array(STEAM * 3);
+    for (let i = 0; i < STEAM; i++) { arr[i * 3] = rand(); arr[i * 3 + 1] = rand(); arr[i * 3 + 2] = rand(); }
+    g.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: U.uTime, uO: { value: new THREE.Vector3(VOL.x + 0.95, TOP + 0.4, VOL.z - 3.5) }, uA: { value: 0 }, uPx: { value: 1 } },
+      vertexShader: `
+        uniform float uTime, uPx; uniform vec3 uO; varying float vA;
+        void main(){
+          float k = fract(position.y + uTime*.12);
+          vec3 p = uO + vec3((position.x-.5)*.16 + sin(uTime*1.3+position.z*9.+k*5.)*.07*k, k*1.1, (position.z-.5)*.16 + cos(uTime*1.1+position.x*7.)*.06*k);
+          vec4 mv = viewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
+          gl_PointSize = clamp(uPx*(16.+46.*k)/-mv.z, 1., 28.); vA = sin(k*3.1416)*.35;
+        }`,
+      fragmentShader: `uniform float uA; varying float vA; void main(){ float r = length(gl_PointCoord-.5); if(r>.5) discard; gl_FragColor = vec4(vec3(.55,1.,.8), smoothstep(.5,0.,r)*vA*uA*.22); }`,
+    }));
+    m.frustumCulled = false; glow.add(m); return m;
+  })();
 
   // ---------- portal ----------
   const portalRing = new THREE.Mesh(new THREE.TorusGeometry(PORTAL_R, 0.05, 10, 120), new THREE.MeshBasicMaterial({ color: hdr(1.2, 4.0, 2.6) }));
@@ -502,6 +752,29 @@ function init() {
       }`,
   });
   const film = new THREE.Mesh(new THREE.CircleGeometry(PORTAL_R, 72), filmMat); film.position.copy(PORTAL); glow.add(film);
+  const VORTEX = mobile ? 900 : 2200;
+  const vortex = (() => {
+    const g = new THREE.BufferGeometry(), arr = new Float32Array(VORTEX * 3);
+    for (let i = 0; i < VORTEX; i++) { arr[i * 3] = rand(); arr[i * 3 + 1] = rand() * Math.PI * 2; arr[i * 3 + 2] = rand(); }
+    g.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: U.uTime, uC: { value: PORTAL }, uA: { value: 0 }, uPull: { value: 0 }, uPx: { value: 1 } },
+      vertexShader: `
+        uniform float uTime, uA, uPull, uPx; uniform vec3 uC; varying float vA;
+        void main(){
+          float k = fract(position.x - uTime*(.06 + uPull*.25));
+          float r = mix(.35, 6.5, k*k);
+          float a = position.y + uTime*(.25 + uPull*1.2) + 3.5/(r+.3);
+          vec3 p = uC + vec3(cos(a)*r, sin(a)*r*.8, (position.z - .5)*.6 + k*k*5.5 - uPull*(1.-k)*2.);
+          vec4 mv = viewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
+          gl_PointSize = clamp(uPx*(22.+20.*uPull)/-mv.z, 1., 5.);
+          vA = smoothstep(1.,.6,k)*smoothstep(0.,.1,k)*uA;
+        }`,
+      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord-.5); if(r>.5) discard; gl_FragColor = vec4(vec3(.4,2.2,1.3), smoothstep(.5,.1,r)*vA); }`,
+    }));
+    m.frustumCulled = false; glow.add(m); return m;
+  })();
 
   // ---------- immersive space ----------
   const OC = { x: 115, z0: -139, z1: -470, step: mobile ? 1.35 : 0.88 };
@@ -614,7 +887,7 @@ function init() {
   // ---------- camera path ----------
   const path = new THREE.CatmullRomCurve3([
     [0, 1.9, 7], [0, 1.9, 0], [0, 1.95, -7], [0, 1.85, -20], [-1.7, 1.9, -31], [1.7, 1.9, -45], [0, 1.85, -60],
-    [3.3, 2.0, -69], [4.6, 2.3, -78], [2.7, 2.0, -88], [0, 1.85, -96], [0, 1.95, -113], [0, 2.3, -128], [0, 2.7, -136],
+    [3.3, 2.7, -69], [4.3, 3.5, -78], [2.7, 2.7, -88], [0, 1.85, -96], [0, 1.95, -113], [0, 2.3, -128], [0, 2.7, -136],
     [0, 3.6, -148], [0, 5, -162], [0, 5, -204], [0, 5.2, -226], [0, 7.6, -240],
   ].map((p) => new THREE.Vector3(...p)), false, "centripetal");
   const LEN = path.getLength(), NS = 1600, zs = new Float32Array(NS + 1), tmpV = new THREE.Vector3();
@@ -656,7 +929,7 @@ function init() {
     tags.push(t); return t;
   }
   addTag(new THREE.Vector3(2.3, 3.3, -7), "ORIGIN ANCHOR", "0.00 / 2.00 / -7.00", 6, -3.4);
-  const tagStep = addTag(new THREE.Vector3(1.9, 5.2, -78), "STEP 01 / 08", PART_NAMES[0], -63, -91);
+  const tagStep = addTag(new THREE.Vector3(0.9, TOP + 1.2, -78), "STEP 01 / 08", PART_NAMES[0], -63, -91);
   const tagPinch = addTag(pinchPts[0], "RIGHT HAND", "PINCH 0.00", -98, -111);
   addTag(new THREE.Vector3(-2.5, 1.0, HANDS_Z - 1.5), "LEFT HAND", "TRACKED", -98, -112);
   addTag(new THREE.Vector3(2.6, 5.4, -136), "IMMERSIVE SPACE", "FULL", -112, -132);
@@ -731,7 +1004,7 @@ function init() {
     U.uRes.value.set(W, H);
     camera.aspect = innerWidth / innerHeight;
     baseFov = camera.aspect < 0.8 ? 74 : 58;
-    OC.mat.uniforms.uPx.value = H / 900; DUST.mat.uniforms.uPx.value = H / 900;
+    OC.mat.uniforms.uPx.value = H / 900; DUST.mat.uniforms.uPx.value = H / 900; vortex.material.uniforms.uPx.value = H / 900; steam.material.uniforms.uPx.value = H / 900;
     measure();
   }
   let baseFov = 58;
@@ -772,7 +1045,7 @@ function init() {
     right.crossVectors(tan, up).normalize();
     const wVol = ss(-61, -68, camZ) * (1 - ss(-84, -93, camZ));
     if (wVol > 0) {
-      v1.set(VOL.x, 3.5, VOL.z);
+      v1.set(VOL.x, TOP + 0.55, VOL.z);
       if (!mobile) v1.addScaledVector(v2.subVectors(v1, pos).cross(up).normalize(), -1.9);
       look.lerp(v1, wVol);
     }
@@ -821,50 +1094,66 @@ function init() {
       w.bar.material.opacity = r * 0.75;
     }
 
-    // assembly
-    const ex = ss(-64, -84, camZ), act = Math.min(parts.length - 1, Math.floor(ex * parts.length * 0.999)), aVol = revAt(VOL.z + 4, 6);
+    // assembly: table grows in, hand picks parts and stacks them, turbine runs when done
+    const ex = ss(-64, -84, camZ), aVol = revAt(VOL.z + 4, 6);
+    tableGrp.scale.y = Math.max(0.0001, ss(0.05, 0.9, aVol));
+    const live = aVol > 0.01 && camZ < -50 && camZ > -100;
+    tableGrp.visible = nutMesh.visible = steam.visible = live; vh.vis = live;
+    keyLight.intensity = 18 * aVol; rimLight.intensity = 10 * aVol;
+    if (camZ > -56) { resetNuts(); lastPlaced = -1; }
+    const run = ss(0.97, 1, ex);
+    let act = 0;
+    if (live) {
+      const st = assembly(ex);
+      act = ex >= 1 ? parts.length - 1 : st.f >= 0.86 ? st.i : st.i - 1 + (st.f > 0.3 ? 1 : 0);
+      act = Math.max(0, Math.min(parts.length - 1, act));
+      aimHand(vh, _P, st.pinch, st.curl);
+      vh.mat.uniforms.uA.value = ss(0.2, 1, aVol); vh.mat.uniforms.uGlow.value = st.pinch * 0.8;
+      const placedNow = ex >= 1 ? parts.length - 1 : st.f >= 0.86 ? st.i : st.i - 1;
+      let kick = null;
+      if (placedNow > lastPlaced && lastPlaced >= 0) kick = _b.set(VOL.x, 0, VOL.z);
+      lastPlaced = placedNow;
+      stepNuts(dt, run, kick);
+      steam.material.uniforms.uA.value = aVol;
+    }
     parts.forEach((p, i) => {
-      const e = ss(i * 0.06, 0.55 + i * 0.06, ex);
-      p.g.position.y = lerp(p.yc, p.ye, e) + Math.sin(time * 0.8 + i) * 0.02 * e;
-      p.g.rotation.y = time * p.spin * (0.25 + 0.75 * e);
-      p.mat.uniforms.uHi.value += ((i === act && ex > 0.02 ? 1 : 0) - p.mat.uniforms.uHi.value) * 0.12;
+      p.g.scale.setScalar(PS);
+      const spinning = i === 2 || i === 4 ? run * 14 : i === 3 ? run * 9 : 0;
+      p.g.rotation.y = (p.g.rotation.y + dt * (spinning + 0.05)) % (Math.PI * 2);
+      p.mat.uniforms.uHi.value += ((i === act && ex > 0.02 && run < 0.5 ? 1 : run * 0.6) - p.mat.uniforms.uHi.value) * 0.12;
       p.mat.uniforms.uA.value = aVol;
     });
-    const stepTxt = `STEP 0${act + 1} / 08`;
-    if (tagStep.b.textContent !== stepTxt) { tagStep.b.textContent = stepTxt; tagStep.s.textContent = PART_NAMES[act]; }
-    tagStep.pos.y = parts[act].g.position.y;
+    const stepTxt = run > 0.5 ? "RUNNING" : `STEP 0${act + 1} / 08`;
+    if (tagStep.b.textContent !== stepTxt) { tagStep.b.textContent = stepTxt; tagStep.s.textContent = run > 0.5 ? "ASSEMBLY VERIFIED" : PART_NAMES[act]; }
+    tagStep.pos.copy(parts[act].g.position); tagStep.pos.y += 0.45; tagStep.pos.x += 0.4;
 
     // hands
     const aHands = revAt(HANDS_Z + 6, 6);
-    jointMesh.visible = boneMesh.visible = aHands > 0.01;
-    if (jointMesh.visible) {
+    const handsOn = aHands > 0.01 && camZ < -88;
+    rigs.forEach((r) => (r.vis = handsOn));
+    if (handsOn) {
       for (let h = 0; h < 2; h++) {
         const d = handDefs[h], J = handJ[h], cyc = (time * 0.42 + d.phase) % 4;
         const pinch = (ss(0.6, 1.2, cyc) - ss(2.4, 2.9, cyc)) * 0.96;
         pinchAmt[h] = pinch;
-        handJoints(J, 0.5 + 0.35 * Math.sin(time * 0.9 + h * 2), pinch);
-        sc.set(2.1 * d.mx * aHands, 2.1 * aHands, 2.1 * aHands);
+        const curl = 0.5 + 0.35 * Math.sin(time * 0.9 + h * 2);
         v1.copy(d.pos); v1.y += Math.sin(time * 0.6 + h) * 0.12;
         d.rot.z = -d.mx * 0.12 + Math.sin(time * 0.5 + h * 1.7) * 0.06;
-        handM[h].compose(v1, q.setFromEuler(d.rot), sc);
-        for (let j = 0; j < NJ; j++) J[j].applyMatrix4(handM[h]);
-        for (let j = 0; j < NJ; j++) {
-          const tip = j === 4 || j === 8 || j === 12 || j === 16 || j === 20, s = (j === 0 ? 0.11 : tip ? 0.075 : 0.055) * aHands;
-          m4.compose(J[j], q.identity(), sc.set(s, s, s)); jointMesh.setMatrixAt(h * NJ + j, m4);
-        }
-        for (let b = 0; b < NB; b++) {
-          const A = J[BONES[b][0]], B = J[BONES[b][1]];
-          v1.subVectors(B, A); const len = v1.length();
-          q.setFromUnitVectors(up, v1.divideScalar(Math.max(len, 1e-5)));
-          v2.addVectors(A, B).multiplyScalar(0.5);
-          m4.compose(v2, q, sc.set(0.02, len, 0.02)); boneMesh.setMatrixAt(h * NB + b, m4);
-        }
+        const rg = rigs[h];
+        rg.M.compose(v1, q.setFromEuler(d.rot), sc.set(2.1 * d.mx * aHands, 2.1 * aHands, 2.1 * aHands));
+        rg.mat.uniforms.uA.value = aHands; rg.mat.uniforms.uGlow.value = pinch;
+        rg.s = 2.1 * aHands;
+        poseHand(rg, curl, pinch);
+        for (let j = 0; j < NJ; j++) J[j].copy(rg.J[j]);
         pinchPts[h].addVectors(J[4], J[8]).multiplyScalar(0.5);
+        const tr = trails[h], tip = J[8];
+        if (!tr.init) { for (let i = 0; i < TRAIL_N; i++) tr.arr.set([tip.x, tip.y, tip.z], i * 3); tr.init = true; }
+        tr.arr.copyWithin(3, 0, (TRAIL_N - 1) * 3); tr.arr[0] = tip.x; tr.arr[1] = tip.y; tr.arr[2] = tip.z;
+        tr.m.geometry.attributes.position.needsUpdate = true; tr.m.material.uniforms.uA.value = aHands * 0.9;
         const pr = pinchRings[h], k = ss(0.6, 2.2, cyc);
         pr.position.copy(pinchPts[h]); pr.quaternion.copy(camera.quaternion);
         pr.scale.setScalar(0.05 + k * 0.7); pr.material.opacity = pinch > 0.5 ? (1 - k) * 0.95 * aHands : 0;
       }
-      jointMesh.instanceMatrix.needsUpdate = true; boneMesh.instanceMatrix.needsUpdate = true;
       const grab = Math.max(pinchAmt[0], pinchAmt[1]), gh = pinchAmt[0] >= pinchAmt[1] ? 0 : 1, gk = ss(0.6, 0.95, grab);
       v1.copy(cubeHome).lerp(v2.copy(pinchPts[gh]).lerp(cubeHome, 0.72), gk);
       cube.position.lerp(v1, 0.08);
@@ -875,13 +1164,16 @@ function init() {
       ra.setXYZ(2, pinchPts[1].x, pinchPts[1].y, pinchPts[1].z); ra.setXYZ(3, cube.position.x, cube.position.y, cube.position.z);
       ra.needsUpdate = true; rayMat.opacity = gk * 0.9 * aHands;
       tagPinch.s.textContent = "PINCH " + pinchAmt[0].toFixed(2);
-    } else { cube.scale.setScalar(0.0001); rayMat.opacity = 0; pinchRings.forEach((p) => (p.material.opacity = 0)); }
+    } else { cube.scale.setScalar(0.0001); rayMat.opacity = 0; pinchRings.forEach((p) => (p.material.opacity = 0)); trails.forEach((t) => { t.m.material.uniforms.uA.value = 0; t.init = false; }); }
 
     // portal
     const aPortal = revAt(PORTAL.z + 8, 6);
     filmMat.uniforms.uOpen.value = ss(-119, -133.5, camZ);
     filmMat.uniforms.uA.value = aPortal;
     portalRing.visible = aPortal > 0.01;
+    vortex.visible = aPortal > 0.01 && camZ > -150;
+    vortex.material.uniforms.uA.value = aPortal * 0.8;
+    vortex.material.uniforms.uPull.value = ss(-118, -135, camZ);
     portalRing.scale.setScalar(1 + Math.sin(time * 2) * 0.004);
 
     // gates
