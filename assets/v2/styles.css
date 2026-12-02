@@ -280,3 +280,4 @@ main { position: relative; z-index: 10; }
   .ln > span, .rv { transition: none; transform: none; opacity: 1; }
   .kicker i, .cue::after { animation: none; }
 }
+.betas-head { margin-top: clamp(80px, 14vh, 160px); }
