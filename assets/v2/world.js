@@ -293,13 +293,13 @@ function init() {
 
   // ---------- gallery windows ----------
   const APPS = [
-    { name: "ShutterLab", tag: "Education / Photography", img: "assets/img/apps/shutterlab.jpg" },
-    { name: "Reality Builder 3D", tag: "Design / iPhone + Vision Pro", img: "assets/img/apps/reality-builder-3d.jpg" },
-    { name: "Heavy Operator", tag: "Simulation", img: "assets/img/apps/heavy-operator.jpg" },
-    { name: "Boston T Operator", tag: "Simulation", img: "assets/img/apps/boston-t-operator.jpg" },
-    { name: "Spatial Boxing", tag: "Fitness / Hand tracking", img: "assets/img/apps/spatial-boxing.png" },
-    { name: "Safari House", tag: "Scene reconstruction", img: "assets/img/apps/safari-house.jpg" },
+    { name: "Crayon.AR", tag: "SharePlay", img: "assets/img/apps/crayon-ar.png" },
+    { name: "Vision3D", tag: "Productivity", img: "assets/img/apps/vision3d.png" },
     { name: "CyberZombies", tag: "Games", img: "assets/img/apps/cyberzombies.jpg" },
+    { name: "Reality Builder 3D", tag: "Design / iPhone + Vision Pro", img: "assets/img/apps/reality-builder-3d.jpg" },
+    { name: "Spatial Boxing", tag: "Fitness / Hand tracking", img: "assets/img/apps/spatial-boxing.png" },
+    { name: "ShutterLab", tag: "Education / Photography", img: "assets/img/apps/shutterlab.jpg" },
+    { name: "Safari House", tag: "Scene reconstruction", img: "assets/img/apps/safari-house.jpg" },
     { name: "Earth Eyes Pro", tag: "Education", img: "assets/img/apps/earth-eyes.png" },
   ];
   const winFrag = `
