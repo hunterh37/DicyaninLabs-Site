@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "../vendor/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "../vendor/jsm/RoomEnvironment.js";
+import { MeshoptDecoder } from "../vendor/jsm/meshopt_decoder.module.js";
 
 const qs = new URLSearchParams(location.search);
 const SHOT = qs.has("shot");
@@ -595,7 +596,7 @@ function init() {
   ];
   const propsReady = new Promise((res) => setTimeout(res, 600));
   propsReady.then(() => {
-    const loader = new GLTFLoader();
+    const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
     PROPS.forEach((pr) => loader.load(`assets/models/${pr.id}.glb`, (gl) => {
       const o = gl.scene; o.scale.setScalar(pr.s); o.position.set(...pr.p); o.rotation.y = pr.ry;
       o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; if (c.material) c.material.envMapIntensity = 1; } });
@@ -730,6 +731,94 @@ function init() {
     }));
     m.frustumCulled = false; glow.add(m); return m;
   })();
+
+  // ---------- hands room lab: RealityHD engine test, exploded sedan, relay satellite ----------
+  const lab = new THREE.Group(); lab.visible = false; glow.add(lab);
+  const labKey = new THREE.PointLight(0xe8fff4, 0, 0, 2); labKey.position.set(0.5, 6.2, -112);
+  const flameLight = new THREE.PointLight(0xff8a3a, 0, 0, 2); flameLight.position.set(-0.9, 1.0, -117);
+  const labRim = new THREE.PointLight(0x2bff9c, 0, 0, 2); labRim.position.set(1.5, 2.5, -106);
+  lab.add(labKey, flameLight, labRim);
+  const engine = new THREE.Group(); engine.position.set(-0.9, 2.06, -117); lab.add(engine);
+  const carRig = new THREE.Group(); carRig.position.set(-3.5, 0.12, -112); lab.add(carRig);
+  const sat = new THREE.Group(); sat.position.set(0.8, 5.4, -122); lab.add(sat);
+  const carParts = [];
+  {
+    // turntable + engine gantry in the holo style
+    const tt = new THREE.Mesh(withBary(new THREE.CylinderGeometry(2.45, 2.55, 0.12, 64, 1)), holoMat()); tt.position.y = -0.06; carRig.add(tt);
+    const gm = holoMat();
+    for (const sx of [-1, 1]) { const p = new THREE.Mesh(withBary(new THREE.BoxGeometry(0.14, 5.2, 0.14)), gm); p.position.set(-0.9 + sx * 1.25, 2.6, -117); lab.add(p); }
+    const beam = new THREE.Mesh(withBary(new THREE.BoxGeometry(2.64, 0.16, 0.16)), gm); beam.position.set(-0.9, 5.2, -117); lab.add(beam);
+    const mount = new THREE.Mesh(withBary(new THREE.CylinderGeometry(0.5, 0.6, 0.5, 24)), gm); mount.position.set(-0.9, 4.95, -117); lab.add(mount);
+  }
+  setTimeout(() => {
+    const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+    const fix = (o) => o.traverse((c) => { if (c.isMesh) c.frustumCulled = false; });
+    loader.load("assets/models/engine-liquid-small.glb", (gl) => { fix(gl.scene); gl.scene.scale.setScalar(1.4); engine.add(gl.scene); }, undefined, () => {});
+    loader.load("assets/models/lunar-relay-satellite.glb", (gl) => { fix(gl.scene); gl.scene.scale.setScalar(0.72); gl.scene.position.y = -0.8; sat.add(gl.scene); }, undefined, () => {});
+    loader.load("assets/models/sedan-car.glb", (gl) => {
+      fix(gl.scene); const car = gl.scene; car.scale.setScalar(0.9); carRig.add(car);
+      const c = new THREE.Vector3(0, 0.65, 0), bb = new THREE.Box3();
+      car.traverse((m) => {
+        if (!m.isMesh) return;
+        bb.setFromBufferAttribute(m.geometry.attributes.position); const ctr = bb.getCenter(new THREE.Vector3());
+        const dir = ctr.clone().sub(c); dir.y = Math.max(dir.y, 0) + 0.25; dir.normalize();
+        const k = carParts.length;
+        carParts.push({ m, dir, lift: 0.15 + (k % 4) * 0.15, spin: (k % 2 ? 1 : -1) * 0.35 });
+      });
+    }, undefined, () => {});
+  }, 900);
+
+  // rocket plume: layered additive cones with scrolling noise and shock diamonds
+  const plumeMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uTime: U.uTime, uT: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `
+      uniform float uTime, uT; varying vec2 vUv;
+      ${NOISE}
+      void main(){
+        float y = 1. - vUv.y;                        // 0 at nozzle, 1 at tail
+        float len = mix(.25, 1., uT);
+        if(y > len) discard;
+        float yy = y / len;
+        float n = fbm(vec2(vUv.x*6.28*1.5, y*7. - uTime*9.));
+        float core = pow(1. - yy, 1.6);
+        float diamonds = pow(max(sin(yy*28. - uTime*2.)*.5+.5, 0.), 6.) * (1. - yy) * .9;
+        vec3 hot = vec3(.75,.85,1.6), mid = vec3(2.2,1.,.35), tail = vec3(.9,.25,.06);
+        vec3 col = mix(hot, mid, smoothstep(.0,.35,yy)); col = mix(col, tail, smoothstep(.35,1.,yy));
+        float a = (core*.9 + diamonds) * (.55 + .7*n) * uT * smoothstep(1.,.75,yy);
+        gl_FragColor = vec4(col*a*.75, a);
+      }`,
+  });
+  const plume = new THREE.Group(); plume.position.set(-0.9, 2.06, -117); lab.add(plume);
+  for (const [r, l] of [[0.16, 1.8], [0.26, 2.6], [0.36, 3.1]]) {
+    const g = new THREE.CylinderGeometry(r * 1.6, r, l, 40, 24, true); g.translate(0, -l / 2, 0);
+    plume.add(new THREE.Mesh(g, plumeMat));
+  }
+  const SPARKS = 500;
+  const sparks = (() => {
+    const g = new THREE.BufferGeometry(), arr = new Float32Array(SPARKS * 3);
+    for (let i = 0; i < SPARKS; i++) { arr[i * 3] = rand(); arr[i * 3 + 1] = rand(); arr[i * 3 + 2] = rand(); }
+    g.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: U.uTime, uT: { value: 0 }, uO: { value: new THREE.Vector3(-0.9, 0.02, -117) }, uPx: { value: 1 } },
+      vertexShader: `
+        uniform float uTime, uT, uPx; uniform vec3 uO; varying float vA;
+        void main(){
+          float k = fract(position.x + uTime*(.6 + position.z*.5));
+          float a = position.y*6.2832, sp = (.6 + position.z*2.4)*k*uT;
+          vec3 p = uO + vec3(cos(a)*sp*2., (1.-k)*k*1.4*position.z + .02, sin(a)*sp*2.);
+          vec4 mv = viewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
+          gl_PointSize = clamp(uPx*14./-mv.z, 1., 4.); vA = (1.-k)*uT;
+        }`,
+      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord-.5); if(r>.5) discard; gl_FragColor = vec4(vec3(2.4,1.1,.4)*vA, vA); }`,
+    }));
+    m.frustumCulled = false; lab.add(m); return m;
+  })();
+  // inspection scan ring that sweeps the satellite
+  const scanRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.012, 6, 160), new THREE.MeshBasicMaterial({ color: hdr(0.5, 3.0, 1.8) }));
+  scanRing.rotation.x = Math.PI / 2; sat.add(scanRing);
 
   // ---------- portal ----------
   const portalRing = new THREE.Mesh(new THREE.TorusGeometry(PORTAL_R, 0.05, 10, 120), new THREE.MeshBasicMaterial({ color: hdr(1.2, 4.0, 2.6) }));
@@ -930,8 +1019,9 @@ function init() {
   }
   addTag(new THREE.Vector3(2.3, 3.3, -7), "ORIGIN ANCHOR", "0.00 / 2.00 / -7.00", 6, -3.4);
   const tagStep = addTag(new THREE.Vector3(0.9, TOP + 1.2, -78), "STEP 01 / 08", PART_NAMES[0], -63, -91);
-  const tagPinch = addTag(pinchPts[0], "RIGHT HAND", "PINCH 0.00", -98, -111);
-  addTag(new THREE.Vector3(-2.5, 1.0, HANDS_Z - 1.5), "LEFT HAND", "TRACKED", -98, -112);
+  const tagPinch = addTag(new THREE.Vector3(-0.9 + 0.9, 1.4, -117), "ENGINE TEST", "THRUST 000%", -100, -116);
+  const tagCar = addTag(new THREE.Vector3(-3.5, 2.6, -112), "SEDAN", "ASSEMBLED", -97, -109);
+  const tagSat = addTag(new THREE.Vector3(1.4, 6.8, -122), "RELAY SATELLITE", "ORBIT 0.0", -106, -124);
   addTag(new THREE.Vector3(2.6, 5.4, -136), "IMMERSIVE SPACE", "FULL", -112, -132);
   GATES.forEach((z, i) => addTag(new THREE.Vector3(-7.5, 9.75, z), `0${i + 1} ${GATE_NAMES[i]}`, `Z ${z}.00`, z + 34, z + 3));
   const xyzEl = document.getElementById("xyz");
@@ -1004,7 +1094,7 @@ function init() {
     U.uRes.value.set(W, H);
     camera.aspect = innerWidth / innerHeight;
     baseFov = camera.aspect < 0.8 ? 74 : 58;
-    OC.mat.uniforms.uPx.value = H / 900; DUST.mat.uniforms.uPx.value = H / 900; vortex.material.uniforms.uPx.value = H / 900; steam.material.uniforms.uPx.value = H / 900;
+    OC.mat.uniforms.uPx.value = H / 900; DUST.mat.uniforms.uPx.value = H / 900; sparks.material.uniforms.uPx.value = H / 900; vortex.material.uniforms.uPx.value = H / 900; steam.material.uniforms.uPx.value = H / 900;
     measure();
   }
   let baseFov = 58;
@@ -1127,44 +1217,43 @@ function init() {
     if (tagStep.b.textContent !== stepTxt) { tagStep.b.textContent = stepTxt; tagStep.s.textContent = run > 0.5 ? "ASSEMBLY VERIFIED" : PART_NAMES[act]; }
     tagStep.pos.copy(parts[act].g.position); tagStep.pos.y += 0.45; tagStep.pos.x += 0.4;
 
-    // hands
-    const aHands = revAt(HANDS_Z + 6, 6);
-    const handsOn = aHands > 0.01 && camZ < -88;
-    rigs.forEach((r) => (r.vis = handsOn));
-    if (handsOn) {
-      for (let h = 0; h < 2; h++) {
-        const d = handDefs[h], J = handJ[h], cyc = (time * 0.42 + d.phase) % 4;
-        const pinch = (ss(0.6, 1.2, cyc) - ss(2.4, 2.9, cyc)) * 0.96;
-        pinchAmt[h] = pinch;
-        const curl = 0.5 + 0.35 * Math.sin(time * 0.9 + h * 2);
-        v1.copy(d.pos); v1.y += Math.sin(time * 0.6 + h) * 0.12;
-        d.rot.z = -d.mx * 0.12 + Math.sin(time * 0.5 + h * 1.7) * 0.06;
-        const rg = rigs[h];
-        rg.M.compose(v1, q.setFromEuler(d.rot), sc.set(2.1 * d.mx * aHands, 2.1 * aHands, 2.1 * aHands));
-        rg.mat.uniforms.uA.value = aHands; rg.mat.uniforms.uGlow.value = pinch;
-        rg.s = 2.1 * aHands;
-        poseHand(rg, curl, pinch);
-        for (let j = 0; j < NJ; j++) J[j].copy(rg.J[j]);
-        pinchPts[h].addVectors(J[4], J[8]).multiplyScalar(0.5);
-        const tr = trails[h], tip = J[8];
-        if (!tr.init) { for (let i = 0; i < TRAIL_N; i++) tr.arr.set([tip.x, tip.y, tip.z], i * 3); tr.init = true; }
-        tr.arr.copyWithin(3, 0, (TRAIL_N - 1) * 3); tr.arr[0] = tip.x; tr.arr[1] = tip.y; tr.arr[2] = tip.z;
-        tr.m.geometry.attributes.position.needsUpdate = true; tr.m.material.uniforms.uA.value = aHands * 0.9;
-        const pr = pinchRings[h], k = ss(0.6, 2.2, cyc);
-        pr.position.copy(pinchPts[h]); pr.quaternion.copy(camera.quaternion);
-        pr.scale.setScalar(0.05 + k * 0.7); pr.material.opacity = pinch > 0.5 ? (1 - k) * 0.95 * aHands : 0;
-      }
-      const grab = Math.max(pinchAmt[0], pinchAmt[1]), gh = pinchAmt[0] >= pinchAmt[1] ? 0 : 1, gk = ss(0.6, 0.95, grab);
-      v1.copy(cubeHome).lerp(v2.copy(pinchPts[gh]).lerp(cubeHome, 0.72), gk);
-      cube.position.lerp(v1, 0.08);
-      cube.rotation.y += dt * (0.3 + gk * 2.2); cube.rotation.x += dt * 0.2;
-      cube.scale.setScalar(aHands * (1 - gk * 0.25));
-      const ra = rayGeo.attributes.position;
-      ra.setXYZ(0, pinchPts[0].x, pinchPts[0].y, pinchPts[0].z); ra.setXYZ(1, cube.position.x, cube.position.y, cube.position.z);
-      ra.setXYZ(2, pinchPts[1].x, pinchPts[1].y, pinchPts[1].z); ra.setXYZ(3, cube.position.x, cube.position.y, cube.position.z);
-      ra.needsUpdate = true; rayMat.opacity = gk * 0.9 * aHands;
-      tagPinch.s.textContent = "PINCH " + pinchAmt[0].toFixed(2);
-    } else { cube.scale.setScalar(0.0001); rayMat.opacity = 0; pinchRings.forEach((p) => (p.material.opacity = 0)); trails.forEach((t) => { t.m.material.uniforms.uA.value = 0; t.init = false; }); }
+    // hands room lab
+    const aHands = revAt(HANDS_Z + 8, 6);
+    rigs.forEach((r) => (r.vis = false));
+    cube.scale.setScalar(0.0001); rayMat.opacity = 0; pinchRings.forEach((p) => (p.material.opacity = 0)); trails.forEach((t) => (t.m.material.uniforms.uA.value = 0));
+    const labOn = aHands > 0.01 && camZ < -88 && camZ > -140;
+    lab.visible = labOn;
+    if (labOn) {
+      const grow = ss(0.05, 1, aHands);
+      labKey.intensity = 40 * grow; labRim.intensity = 12 * grow;
+      // engine: ignition as the camera reaches it, gimbal wobble, throttle on scroll speed
+      const ign = ss(-101, -107, camZ) * (1 - ss(-120, -126, camZ));
+      const thr = ign * (0.82 + 0.18 * Math.sin(time * 23) * Math.sin(time * 7.3) + Math.min(0.3, speed * 0.02));
+      plumeMat.uniforms.uT.value = thr; sparks.material.uniforms.uT.value = thr;
+      flameLight.intensity = thr * (55 + 15 * Math.sin(time * 31));
+      engine.rotation.z = Math.sin(time * 1.7) * 0.07 * ign + mouse.sx * 0.15; engine.rotation.x = Math.cos(time * 1.3) * 0.07 * ign;
+      plume.rotation.copy(engine.rotation);
+      engine.position.x = -0.9 + (Math.random() - 0.5) * 0.012 * thr;
+      tagPinch.s.textContent = "THRUST " + String(Math.round(thr * 100)).padStart(3, "0") + "%";
+      // car: turntable spin with mouse, exploded view by material on scroll
+      const xp = ss(-100, -105, camZ) * (1 - ss(-108.5, -111, camZ));
+      carRig.rotation.y = time * 0.25 + mouse.sx * 1.4 + xp * 0.6;
+      carParts.forEach((p, k) => {
+        p.m.position.copy(p.dir).multiplyScalar(xp * 0.7); p.m.position.y += xp * p.lift;
+        p.m.rotation.y = xp * p.spin;
+      });
+      tagCar.s.textContent = xp > 0.5 ? `EXPLODED ${carParts.length} PARTS` : "ASSEMBLED";
+      // satellite: orbit and pitch with scroll, scan ring sweeps it
+      const so = ss(-106, -124, camZ);
+      sat.rotation.y = so * Math.PI * 1.3 + time * 0.08 + mouse.sx * 0.5;
+      sat.rotation.z = Math.sin(time * 0.4) * 0.06 - mouse.sy * 0.2;
+      sat.position.y = 5.4 + Math.sin(time * 0.6) * 0.12;
+      sat.scale.setScalar(grow);
+      const sweep = (time * 0.35) % 1;
+      scanRing.position.y = -0.9 + sweep * 2.6; scanRing.material.color.copy(colB).multiplyScalar(1.6 * Math.sin(sweep * Math.PI));
+      tagSat.s.textContent = "ORBIT " + (so * 360).toFixed(1) + "°";
+      engine.scale.setScalar(grow); carRig.scale.setScalar(grow);
+    }
 
     // portal
     const aPortal = revAt(PORTAL.z + 8, 6);
