@@ -287,3 +287,5 @@ main { position: relative; z-index: 10; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary h3 { margin: 0; font-size: clamp(17px, 1.4vw, 21px); color: #fff; }
 .faq .qa p { padding: 0 24px 22px; margin: 0; color: #fff; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
+.readout, .index, .cue { display: none !important; }
+.tag span:empty { display: none; }

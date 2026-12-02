@@ -1017,13 +1017,11 @@ function init() {
     const t = { el, pos, zNear, zFar, b: el.firstChild, s: el.lastChild, on: false, sub };
     tags.push(t); return t;
   }
-  addTag(new THREE.Vector3(2.3, 3.3, -7), "ORIGIN ANCHOR", "0.00 / 2.00 / -7.00", 6, -3.4);
   const tagStep = addTag(new THREE.Vector3(0.9, TOP + 1.2, -78), "STEP 01 / 08", PART_NAMES[0], -63, -91);
   const tagPinch = addTag(new THREE.Vector3(-0.9 + 0.9, 1.4, -117), "ENGINE TEST", "THRUST 000%", -100, -116);
   const tagCar = addTag(new THREE.Vector3(-3.5, 2.6, -112), "SEDAN", "ASSEMBLED", -97, -109);
   const tagSat = addTag(new THREE.Vector3(1.4, 6.8, -122), "RELAY SATELLITE", "ORBIT 0.0", -106, -124);
-  addTag(new THREE.Vector3(2.6, 5.4, -136), "IMMERSIVE SPACE", "FULL", -112, -132);
-  GATES.forEach((z, i) => addTag(new THREE.Vector3(-7.5, 9.75, z), `0${i + 1} ${GATE_NAMES[i]}`, `Z ${z}.00`, z + 34, z + 3));
+  GATES.forEach((z, i) => addTag(new THREE.Vector3(-7.5, 9.75, z), GATE_NAMES[i], "", z + 34, z + 3));
   const xyzEl = document.getElementById("xyz");
 
   // ---------- post ----------
