@@ -747,14 +747,10 @@ function init() {
     // turntable + engine gantry in the holo style
     const tt = new THREE.Mesh(withBary(new THREE.CylinderGeometry(2.45, 2.55, 0.12, 64, 1)), holoMat()); tt.position.y = -0.06; carRig.add(tt);
     const gm = holoMat();
-    for (const sx of [-1, 1]) { const p = new THREE.Mesh(withBary(new THREE.BoxGeometry(0.14, 5.2, 0.14)), gm); p.position.set(-0.9 + sx * 1.25, 2.6, -117); lab.add(p); }
-    const beam = new THREE.Mesh(withBary(new THREE.BoxGeometry(2.64, 0.16, 0.16)), gm); beam.position.set(-0.9, 5.2, -117); lab.add(beam);
-    const mount = new THREE.Mesh(withBary(new THREE.CylinderGeometry(0.5, 0.6, 0.5, 24)), gm); mount.position.set(-0.9, 4.95, -117); lab.add(mount);
   }
   setTimeout(() => {
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
     const fix = (o) => o.traverse((c) => { if (c.isMesh) c.frustumCulled = false; });
-    loader.load("assets/models/engine-liquid-small.glb", (gl) => { fix(gl.scene); gl.scene.scale.setScalar(1.4); engine.add(gl.scene); }, undefined, () => {});
     loader.load("assets/models/lunar-relay-satellite.glb", (gl) => { fix(gl.scene); gl.scene.scale.setScalar(0.72); gl.scene.position.y = -0.8; sat.add(gl.scene); }, undefined, () => {});
     loader.load("assets/models/sedan-car.glb", (gl) => {
       fix(gl.scene); const car = gl.scene; car.scale.setScalar(0.9); carRig.add(car);
@@ -1020,6 +1016,7 @@ function init() {
   }
   const tagStep = addTag(new THREE.Vector3(0.9, TOP + 1.2, -78), "STEP 01 / 08", PART_NAMES[0], -63, -91);
   const tagPinch = addTag(new THREE.Vector3(-0.9 + 0.9, 1.4, -117), "ENGINE TEST", "THRUST 000%", -100, -116);
+  tags.pop(); tagPinch.el.remove();
   const tagCar = addTag(new THREE.Vector3(-3.5, 2.6, -112), "SEDAN", "ASSEMBLED", -97, -109);
   const tagSat = addTag(new THREE.Vector3(1.4, 6.8, -122), "RELAY SATELLITE", "ORBIT 0.0", -106, -124);
   GATES.forEach((z, i) => addTag(new THREE.Vector3(-7.5, 9.75, z), GATE_NAMES[i], "", z + 34, z + 3));
@@ -1236,8 +1233,8 @@ function init() {
       // engine: ignition as the camera reaches it, gimbal wobble, throttle on scroll speed
       const ign = ss(-101, -107, camZ) * (1 - ss(-120, -126, camZ));
       const thr = ign * (0.82 + 0.18 * Math.sin(time * 23) * Math.sin(time * 7.3) + Math.min(0.3, speed * 0.02));
-      plumeMat.uniforms.uT.value = thr; sparks.material.uniforms.uT.value = thr;
-      flameLight.intensity = thr * (55 + 15 * Math.sin(time * 31));
+      plumeMat.uniforms.uT.value = 0; sparks.material.uniforms.uT.value = 0; plume.visible = false; sparks.visible = false;
+      flameLight.intensity = 0;
       engine.rotation.z = Math.sin(time * 1.7) * 0.07 * ign + mouse.sx * 0.15; engine.rotation.x = Math.cos(time * 1.3) * 0.07 * ign;
       plume.rotation.copy(engine.rotation);
       engine.position.x = -0.9 + (Math.random() - 0.5) * 0.012 * thr;
